@@ -1308,7 +1308,14 @@
             item.setAttribute("aria-pressed", String(item === button));
           });
           galleryItems.forEach(function (item) {
-            item.hidden = filter !== "all" && item.getAttribute("data-category") !== filter;
+            const show = filter === "all" || item.getAttribute("data-category") === filter;
+            item.classList.remove("filter-enter");
+            item.hidden = !show;
+            if (show) {
+              // Restart the short folio-arrival animation each time a plate is revealed.
+              void item.offsetWidth;
+              item.classList.add("filter-enter");
+            }
           });
         });
       });
