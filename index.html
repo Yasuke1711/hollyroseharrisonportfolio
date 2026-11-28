@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth overflow-x-hidden">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Holly Rose Harrison | Witchy Portfolio</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="images/favicon.ico">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cinzel Decorative for witchy headers, Cormorant Garamond for elegant serif text, and Great Vibes for hand-written accents -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Great+Vibes&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons for super clean and modern icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        midnight: '#050208', // Deep velvet black-violet
+                        plum: '#11061b',     // Deep mystical plum
+                        coven: '#210d33',    // Mid shadow purple
+                        gold: {
+                            400: '#f0d38d',
+                            500: '#dfb15b',  // Soft antique gold
+                            600: '#c5943b'
+                        },
+                        silver: '#b0a9b8',
+                    },
+                    fontFamily: {
+                        decorative: ['"Cinzel Decorative"', 'serif'],
+                        serif: ['"Cormorant Garamond"', 'serif'],
+                        handwritten: ['"Great Vibes"', 'cursive'],
+                        sans: ['"Inter"', 'sans-serif'],
+                    },
+                    animation: {
+                        'spin-slow': 'spin 120s linear infinite',
+                        'spin-reverse': 'spin-back 90s linear infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        'spin-back': {
+                            '0%': { transform: 'rotate(360deg)' },
+                            '100%': { transform: 'rotate(0deg)' }
+                        },
+                        'float': {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        /* Custom scrollbar to match the spellbook theme */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #050208;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #dfb15b33;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #dfb15b66;
+        }
+
+        /* Glassmorphism utility */
+        .glass-panel {
+            background: rgba(17, 6, 27, 0.45);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(223, 177, 91, 0.08);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+        
+        .glass-panel:hover {
+            border-color: rgba(223, 177, 91, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(223, 177, 91, 0.05);
+        }
+
+        /* Magical glowing buttons */
+        .glow-button {
+            position: relative;
+            z-index: 1;
+            transition: all 0.4s ease;
+        }
+        .glow-button::after {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            background: linear-gradient(90deg, #dfb15b, #b0a9b8, #dfb15b);
+            border-radius: inherit;
+            z-index: -1;
+            opacity: 0.3;
+            transition: opacity 0.4s ease;
+        }
+        .glow-button:hover::after {
+            opacity: 1;
+        }
+
+        /* Text glows */
+        .glow-text {
+            text-shadow: 0 0 10px rgba(223, 177, 91, 0.3), 0 0 20px rgba(223, 177, 91, 0.1);
+        }
+
+        /* Wiccan tarot card double-border design */
+        .tarot-card {
+            background: linear-gradient(135deg, #11061b 0%, #050208 100%);
+            position: relative;
+            transition: all 0.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .tarot-card-inner {
+            border: 1px solid rgba(223, 177, 91, 0.15);
+            outline: 1px solid rgba(223, 177, 91, 0.05);
+            outline-offset: -6px;
+            transition: all 0.5s ease;
+        }
+        .tarot-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(223, 177, 91, 0.4);
+            box-shadow: 0 15px 30px rgba(17, 6, 27, 0.5), 0 0 20px rgba(223, 177, 91, 0.15);
+        }
+        .tarot-card:hover .tarot-card-inner {
+            border-color: rgba(223, 177, 91, 0.5);
+            outline-color: rgba(223, 177, 91, 0.3);
+        }
+    </style>
+</head>
+<body class="bg-midnight text-silver font-serif overflow-x-hidden selection:bg-gold-500/20 selection:text-gold-400">
+
+    <!-- Interactive Magic Canvas Overlay -->
+    <canvas id="magic-canvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
+
+    <!-- Header Navigation -->
+    <header class="fixed top-0 left-0 w-full z-50 transition-all duration-500 py-4 px-6 md:px-12" id="main-header">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <!-- Mystical Logo -->
+            <a href="#hero" class="flex items-center space-x-2 text-gold-500 hover:text-white transition group">
+                <span class="font-decorative text-lg md:text-xl tracking-widest uppercase transition-all duration-300">H.R.H</span>
+                <!-- Mini triple moon icon -->
+                <span class="text-xs tracking-normal opacity-70 group-hover:opacity-100 transition-opacity">🌒🌕🌘</span>
+            </a>
+
+            <!-- Navigation Links -->
+            <nav class="hidden md:flex items-center space-x-2 glass-panel py-1.5 px-2 rounded-full border border-gold-500/10">
+                <a href="#about" class="px-4 py-1.5 text-sm tracking-wider uppercase hover:text-gold-400 rounded-full transition-all duration-300 hover:bg-white/5">About</a>
+                <a href="#gallery" class="px-4 py-1.5 text-sm tracking-wider uppercase hover:text-gold-400 rounded-full transition-all duration-300 hover:bg-white/5">The Grimoire</a>
+                <a href="#offerings" class="px-4 py-1.5 text-sm tracking-wider uppercase hover:text-gold-400 rounded-full transition-all duration-300 hover:bg-white/5">Offerings</a>
+                <a href="#contact" class="px-4 py-1.5 text-sm tracking-wider uppercase hover:text-gold-400 rounded-full transition-all duration-300 hover:bg-white/5">Summon Me</a>
+            </nav>
+
+            <!-- Social Shortcut (Nav Right) -->
+            <div class="flex items-center space-x-4">
+                <a href="https://www.instagram.com/holly_harrison44?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" target="_blank" class="text-silver hover:text-gold-500 transition-colors duration-300 p-2 rounded-full hover:bg-white/5" aria-label="Instagram">
+                    <i class="ph ph-instagram-logo text-xl"></i>
+                </a>
+                <a href="https://wa.me/27635273008" target="_blank" class="text-silver hover:text-gold-500 transition-colors duration-300 p-2 rounded-full hover:bg-white/5" aria-label="WhatsApp">
+                    <i class="ph ph-whatsapp-logo text-xl"></i>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="hero" class="relative min-h-screen flex items-center justify-center pt-24 pb-12 overflow-hidden z-10 px-6">
+        <!-- Astrological Spinning Circles Background -->
+        <div class="absolute inset-0 flex items-center justify-center opacity-10 pointer-events-none select-none z-0">
+            <!-- Large Outer Chart -->
+            <svg class="w-[300px] h-[300px] md:w-[650px] md:h-[650px] text-gold-500 animate-spin-slow" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="0.15">
+                <circle cx="50" cy="50" r="48" stroke-dasharray="2, 2" />
+                <circle cx="50" cy="50" r="45" />
+                <circle cx="50" cy="50" r="40" />
+                <path d="M50 2 L50 98 M2 50 L98 50 M16 16 L84 84 M16 84 L84 16" stroke-dasharray="1, 2" />
+                <!-- Zodiac Symbol Ring representations -->
+                <circle cx="50" cy="50" r="32" stroke-dasharray="5, 5" />
+                <polygon points="50,15 80,68 20,68" stroke-dasharray="1" />
+                <polygon points="50,85 80,32 20,32" stroke-dasharray="1" />
+            </svg>
+            <!-- Inverse Inner Wheel -->
+            <svg class="absolute w-[200px] h-[200px] md:w-[450px] md:h-[450px] text-gold-400 animate-spin-reverse opacity-70" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="0.2">
+                <circle cx="50" cy="50" r="40" />
+                <circle cx="50" cy="50" r="30" stroke-dasharray="2, 4" />
+                <path d="M50 10 L50 90 M10 50 L90 50" />
+                <!-- Small orbiting crescent moon inside -->
+                <path d="M 50,22 A 3,3 0 1,1 50,28 A 3,3 0 1,0 50,22 Z" fill="currentColor" />
+            </svg>
+        </div>
+
+        <div class="max-w-4xl mx-auto text-center relative z-10 space-y-8 mt-12 md:mt-0">
+            <!-- Delicate Princess Subheading -->
+            <div class="inline-flex flex-col items-center">
+                <span class="font-handwritten text-4xl md:text-5xl text-gold-400 tracking-wider animate-float glow-text mb-1">Welcome, Princess</span>
+                <span class="w-24 h-[1px] bg-gradient-to-r from-transparent via-gold-500/50 to-transparent"></span>
+            </div>
+
+            <!-- Prominent Name -->
+            <h1 class="font-decorative text-4xl sm:text-5xl md:text-7xl lg:text-8xl tracking-widest text-white leading-tight uppercase select-none">
+                Holly Rose<br class="hidden md:inline"> Harrison
+            </h1>
+
+            <!-- Tagline -->
+            <p class="max-w-xl mx-auto text-lg md:text-xl text-silver/80 font-serif italic tracking-wide leading-relaxed">
+                "Art, intuition, and creativity woven into one."
+            </p>
+
+            <!-- Buttons: Beautiful, sleek, elongated oval CTAs -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
+                <a href="#gallery" class="glow-button w-full sm:w-auto px-10 py-3.5 rounded-full bg-plum hover:bg-coven text-gold-400 hover:text-white border border-gold-500/30 font-sans text-xs tracking-widest uppercase transition-all duration-300">
+                    View My Art
+                </a>
+                <a href="#offerings" class="w-full sm:w-auto px-10 py-3.5 rounded-full bg-transparent hover:bg-gold-500/5 text-silver hover:text-gold-400 border border-silver/20 hover:border-gold-500/30 font-sans text-xs tracking-widest uppercase transition-all duration-300">
+                    Request Commission
+                </a>
+            </div>
+
+            <!-- Scroll indicator -->
+            <div class="pt-12 animate-bounce">
+                <a href="#about" class="text-gold-500/60 hover:text-gold-400 transition" aria-label="Scroll Down">
+                    <i class="ph ph-caret-double-down text-2xl"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Triple Moon Divider -->
+    <div class="flex justify-center items-center space-x-4 py-8 opacity-40">
+        <div class="w-16 h-[1px] bg-gradient-to-r from-transparent to-gold-500"></div>
+        <span class="text-gold-500 font-decorative text-sm">🌒 🌕 🌘</span>
+        <div class="w-16 h-[1px] bg-gradient-to-l from-transparent to-gold-500"></div>
+    </div>
+
+    <!-- About Section -->
+    <section id="about" class="py-24 px-6 relative z-10 max-w-5xl mx-auto">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-12 items-center">
+            
+            <!-- Portrait Frame -->
+            <div class="md:col-span-5 flex justify-center">
+                <div class="relative w-72 h-[380px] p-2 rounded-t-full border border-gold-500/20 bg-plum/40 backdrop-blur">
+                    <!-- Elegant inner arched border -->
+                   <div class="w-full h-full rounded-t-full border border-gold-500/10 overflow-hidden">
+    <img 
+        src="images/portrait.jpeg" 
+        alt="Holly Rose Harrison" 
+        class="w-full h-full object-cover object-top"
+    >
+</div>
+                    <!-- Outer Celestial Accents -->
+                    <div class="absolute -top-4 left-1/2 -translate-x-1/2 text-gold-500 text-lg">✦</div>
+                    <div class="absolute -bottom-4 left-1/2 -translate-x-1/2 text-gold-500 text-lg">✦</div>
+                </div>
+            </div>
+
+            <!-- About Content -->
+            <div class="md:col-span-7 space-y-6">
+                <span class="font-decorative text-xs tracking-widest text-gold-500 uppercase block">The Witch behind the Canvas</span>
+                <h2 class="font-decorative text-3xl md:text-4xl text-white">Meet Holly Rose</h2>
+                
+                <p class="text-lg text-silver/80 leading-relaxed font-serif">
+                    Woven from stars and wild intuition, I am a digital artist, creator, and nail designer based under the vast southern skies. I believe art is a form of spellcraft—a way to distill thoughts, emotions, and dreams into physical, beautiful form.
+                </p>
+                
+                <p class="text-lg text-silver/80 leading-relaxed font-serif">
+                    Whether painting cosmic landscapes, configuring witchy portfolios, or painting intricate mini-canvases onto press-on nails, my work is always guided by a touch of the mystical and an eye for luxury details.
+                </p>
+
+                <!-- Small Spellbook Quote -->
+                <div class="border-l-2 border-gold-500/30 pl-4 py-1 italic text-gold-400 font-serif">
+                    "Every creation is a secret spell cast into the ether, waiting to align with those who seek it."
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Triple Moon Divider -->
+    <div class="flex justify-center items-center space-x-4 py-8 opacity-40">
+        <div class="w-16 h-[1px] bg-gradient-to-r from-transparent to-gold-500"></div>
+        <span class="text-gold-500 font-decorative text-sm">🌒 🌕 🌘</span>
+        <div class="w-16 h-[1px] bg-gradient-to-l from-transparent to-gold-500"></div>
+    </div>
+
+    <!-- The Grimoire / Gallery Section -->
+    <section id="gallery" class="py-24 px-6 max-w-6xl mx-auto relative z-10">
+        <div class="text-center space-y-3 mb-16">
+            <span class="font-decorative text-xs tracking-widest text-gold-500 uppercase block">The Archives</span>
+            <h2 class="font-decorative text-3xl md:text-5xl text-white">The Grimoire</h2>
+            <p class="font-serif italic text-silver/60">A curated collection of visual magic, creations, and art pages.</p>
+        </div>
+
+        <!-- Placeholder Grid (6 cards) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            
+            <!-- Grid Item Template -->
+            <!-- Gallery Card 1 -->
+<div class="group relative aspect-[3/4] rounded-xl border border-gold-500/10 overflow-hidden transition-all duration-500 hover:border-gold-500/40 hover:shadow-[0_0_25px_rgba(223,177,91,0.1)]">
+    <!-- Full-bleed image -->
+    <img 
+        src="images/art3.jpeg" 
+        alt="Digital Art" 
+        class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+    >
+    <!-- Gradient overlay so text is readable -->
+    <div class="absolute inset-0 bg-gradient-to-t from-midnight via-midnight/50 to-transparent"></div>
+    <!-- Ornate inner border overlay -->
+    <div class="absolute inset-2 border border-gold-500/10 pointer-events-none group-hover:border-gold-500/30 transition-all duration-500 rounded-lg"></div>
+
+    <!-- Text overlay -->
+    <div class="absolute inset-0 flex flex-col justify-between p-6">
+        <div class="flex justify-between items-center text-gold-500/50 group-hover:text-gold-500 transition-colors duration-300">
+            <span class="font-decorative text-xs">PAGE I</span>
+            <i class="ph ph-sparkle text-sm"></i>
+        </div>
+        <div class="space-y-1">
+            <p class="font-decorative text-xs tracking-widest text-gold-400 group-hover:text-white transition-colors duration-300">DIGITAL ART</p>
+            <p class="font-serif italic text-xs text-silver/50 group-hover:text-silver/80 transition-colors duration-300">Original canvas work</p>
+        </div>
+    </div>
+</div>
+            <!-- Card 2 -->
+<div class="group relative aspect-[3/4] rounded-xl border border-gold-500/10 overflow-hidden transition-all duration-500 hover:border-gold-500/40 hover:shadow-[0_0_25px_rgba(223,177,91,0.1)]">
+    <img 
+        src="images/art2.jpeg" 
+        alt="Nail Artistry" 
+        class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+    >
+    <div class="absolute inset-0 bg-gradient-to-t from-midnight via-midnight/50 to-transparent"></div>
+    <div class="absolute inset-2 border border-gold-500/10 pointer-events-none group-hover:border-gold-500/30 transition-all duration-500 rounded-lg"></div>
+
+    <div class="absolute inset-0 flex flex-col justify-between p-6">
+        <div class="flex justify-between items-center text-gold-500/50 group-hover:text-gold-500 transition-colors duration-300">
+            <span class="font-decorative text-xs">PAGE II</span>
+            <i class="ph ph-hand-eye text-sm"></i>
+        </div>
+        <div class="space-y-1">
+            <p class="font-decorative text-xs tracking-widest text-gold-400 group-hover:text-white transition-colors duration-300">NAIL ARCHITECTURE</p>
+            <p class="font-serif italic text-xs text-silver/50 group-hover:text-silver/80 transition-colors duration-300">Press-on artistry</p>
+        </div>
+    </div>
+</div>
+            <!-- Card 3 -->
+<div class="group relative aspect-[3/4] rounded-xl border border-gold-500/10 overflow-hidden transition-all duration-500 hover:border-gold-500/40 hover:shadow-[0_0_25px_rgba(223,177,91,0.1)]">
+    <img 
+        src="images/art1.jpeg" 
+        alt="Spiral Sketches" 
+        class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+    >
+    <div class="absolute inset-0 bg-gradient-to-t from-midnight via-midnight/50 to-transparent"></div>
+    <div class="absolute inset-2 border border-gold-500/10 pointer-events-none group-hover:border-gold-500/30 transition-all duration-500 rounded-lg"></div>
+
+    <div class="absolute inset-0 flex flex-col justify-between p-6">
+        <div class="flex justify-between items-center text-gold-500/50 group-hover:text-gold-500 transition-colors duration-300">
+            <span class="font-decorative text-xs">PAGE III</span>
+            <i class="ph ph-moon text-sm"></i>
+        </div>
+        <div class="space-y-1">
+            <p class="font-decorative text-xs tracking-widest text-gold-400 group-hover:text-white transition-colors duration-300">SPIRAL SKETCHES</p>
+            <p class="font-serif italic text-xs text-silver/50 group-hover:text-silver/80 transition-colors duration-300">Ink & constellation work</p>
+        </div>
+    </div>
+</div>
+    </section>
+
+    <!-- Triple Moon Divider -->
+    <div class="flex justify-center items-center space-x-4 py-8 opacity-40">
+        <div class="w-16 h-[1px] bg-gradient-to-r from-transparent to-gold-500"></div>
+        <span class="text-gold-500 font-decorative text-sm">🌒 🌕 🌘</span>
+        <div class="w-16 h-[1px] bg-gradient-to-l from-transparent to-gold-500"></div>
+    </div>
+
+    <!-- Services / Offerings (Tarot Cards) Section -->
+    <section id="offerings" class="py-24 px-6 max-w-5xl mx-auto relative z-10">
+        <div class="text-center space-y-3 mb-16">
+            <span class="font-decorative text-xs tracking-widest text-gold-500 uppercase block">Services & Craft</span>
+            <h2 class="font-decorative text-3xl md:text-5xl text-white">Divine Offerings</h2>
+            <p class="font-serif italic text-silver/60">Choose your path of collaboration. Each option is tailored precisely to your soul's vision.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-6 lg:gap-8 items-stretch">
+            
+            <!-- Tarot Card 1: The Creator -->
+            <div class="tarot-card rounded-2xl p-1 shadow-2xl flex flex-col">
+                <div class="tarot-card-inner rounded-xl p-6 flex-1 flex flex-col justify-between space-y-8 relative overflow-hidden">
+                    <!-- Ornate Roman Numeral Header -->
+                    <div class="text-center relative z-10">
+                        <span class="block text-gold-500 font-decorative text-sm leading-none mb-1">✦  I  ✦</span>
+                        <span class="text-silver/30 text-xs uppercase tracking-widest block">The Creator</span>
+                    </div>
+
+                    <!-- Custom Sacred Wiccan SVG Symbol (Hand and Star Arcana) -->
+                    <div class="py-6 flex justify-center text-gold-500/75">
+                        <svg class="w-32 h-32 stroke-current fill-none" stroke-width="1" stroke-linecap="round" viewBox="0 0 100 100">
+                            <!-- Arc Orbits -->
+                            <path d="M15 50 A35 35 0 0 1 85 50" stroke-dasharray="2,2"/>
+                            <!-- Glowing Star -->
+                            <path d="M50 15 L53 27 L65 30 L53 33 L50 45 L47 33 L35 30 L47 27 Z" />
+                            <circle cx="50" cy="30" r="1" fill="currentColor"/>
+                            <!-- Graceful Hand -->
+                            <path d="M 30,85 C 35,75 40,70 45,65 C 47,63 53,63 55,65 C 60,70 65,75 70,85 M 50,60 L 50,55" />
+                            <circle cx="50" cy="50" r="2" fill="currentColor"/>
+                        </svg>
+                    </div>
+
+                    <!-- Card Body -->
+                    <div class="text-center space-y-3 relative z-10">
+                        <h3 class="font-decorative text-xl text-white tracking-widest">Digital Art</h3>
+                        <p class="font-serif italic text-sm text-silver/75 leading-relaxed">
+                            Bespoke digital illustrations, character paintings, atmospheric concepts, and mystical branding tailored to capture your aesthetic.
+                        </p>
+                    </div>
+
+                    <!-- Card Action Button -->
+                    <div class="pt-6 text-center relative z-10">
+                        <a href="#contact" class="inline-block w-full py-2.5 rounded bg-gold-500/10 hover:bg-gold-500 hover:text-midnight text-gold-400 font-sans text-xs tracking-widest uppercase transition-all duration-300 border border-gold-500/25">
+                            Request Vision
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tarot Card 2: The Enchantress -->
+            <div class="tarot-card rounded-2xl p-1 shadow-2xl flex flex-col">
+                <div class="tarot-card-inner rounded-xl p-6 flex-1 flex flex-col justify-between space-y-8 relative overflow-hidden">
+                    <div class="text-center relative z-10">
+                        <span class="block text-gold-500 font-decorative text-sm leading-none mb-1">✦  II  ✦</span>
+                        <span class="text-silver/30 text-xs uppercase tracking-widest block">The Enchantress</span>
+                    </div>
+
+                    <!-- Custom Sacred Wiccan SVG Symbol (Crescent Moon & Vine Flora) -->
+                    <div class="py-6 flex justify-center text-gold-500/75">
+                        <svg class="w-32 h-32 stroke-current fill-none" stroke-width="1" stroke-linecap="round" viewBox="0 0 100 100">
+                            <!-- Moon -->
+                            <path d="M 60,30 A 22,22 0 1,0 60,70 A 18,18 0 1,1 60,30 Z" />
+                            <!-- Ornate Vines wrapping Moon -->
+                            <path d="M 35,75 C 33,65 40,55 45,50 C 48,47 52,52 55,48 C 60,40 55,30 65,22" />
+                            <!-- Small starry leaves -->
+                            <path d="M 43,51 L 40,48 M 53,49 L 55,52 M 48,42 L 51,41" />
+                            <circle cx="65" cy="22" r="1.5" fill="currentColor"/>
+                            <circle cx="30" cy="40" r="1" fill="currentColor"/>
+                            <circle cx="75" cy="55" r="1" stroke-dasharray="1"/>
+                        </svg>
+                    </div>
+
+                    <div class="text-center space-y-3 relative z-10">
+                        <h3 class="font-decorative text-xl text-white tracking-widest">Nail Artistry</h3>
+                        <p class="font-serif italic text-sm text-silver/75 leading-relaxed">
+                            Luxury, custom press-on nails painted by hand. Detailed celestial designs, dark velvets, marbled minerals, and spellwork charms.
+                        </p>
+                    </div>
+
+                    <div class="pt-6 text-center relative z-10">
+                        <a href="#contact" class="inline-block w-full py-2.5 rounded bg-gold-500/10 hover:bg-gold-500 hover:text-midnight text-gold-400 font-sans text-xs tracking-widest uppercase transition-all duration-300 border border-gold-500/25">
+                            Order Press-ons
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tarot Card 3: The Visionary -->
+            <div class="tarot-card rounded-2xl p-1 shadow-2xl flex flex-col">
+                <div class="tarot-card-inner rounded-xl p-6 flex-1 flex flex-col justify-between space-y-8 relative overflow-hidden">
+                    <div class="text-center relative z-10">
+                        <span class="block text-gold-500 font-decorative text-sm leading-none mb-1">✦  III  ✦</span>
+                        <span class="text-silver/30 text-xs uppercase tracking-widest block">The Visionary</span>
+                    </div>
+
+                    <!-- Custom Sacred Wiccan SVG Symbol (Third Eye and Constellations) -->
+                    <div class="py-6 flex justify-center text-gold-500/75">
+                        <svg class="w-32 h-32 stroke-current fill-none" stroke-width="1" stroke-linecap="round" viewBox="0 0 100 100">
+                            <!-- Eye outline -->
+                            <path d="M20 50 Q50 25 80 50 Q50 75 20 50 Z" />
+                            <!-- Pupil and iris -->
+                            <circle cx="50" cy="50" r="12" />
+                            <circle cx="50" cy="50" r="4" fill="currentColor" />
+                            <!-- Constellation lines above -->
+                            <path d="M50 20 L50 10 M30 35 L20 28 M70 35 L80 28" />
+                            <circle cx="50" cy="10" r="1.5" fill="currentColor"/>
+                            <circle cx="20" cy="28" r="1.5" fill="currentColor"/>
+                            <circle cx="80" cy="28" r="1.5" fill="currentColor"/>
+                        </svg>
+                    </div>
+
+                    <div class="text-center space-y-3 relative z-10">
+                        <h3 class="font-decorative text-xl text-white tracking-widest">Collaborations</h3>
+                        <p class="font-serif italic text-sm text-silver/75 leading-relaxed">
+                            For grand visions, special projects, physical paintings, cover art, and custom creative integrations. Tell me your project scope.
+                        </p>
+                    </div>
+
+                    <div class="pt-6 text-center relative z-10">
+                        <a href="#contact" class="inline-block w-full py-2.5 rounded bg-gold-500/10 hover:bg-gold-500 hover:text-midnight text-gold-400 font-sans text-xs tracking-widest uppercase transition-all duration-300 border border-gold-500/25">
+                            Collaborate
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Triple Moon Divider -->
+    <div class="flex justify-center items-center space-x-4 py-8 opacity-40">
+        <div class="w-16 h-[1px] bg-gradient-to-r from-transparent to-gold-500"></div>
+        <span class="text-gold-500 font-decorative text-sm">🌒 🌕 🌘</span>
+        <div class="w-16 h-[1px] bg-gradient-to-l from-transparent to-gold-500"></div>
+    </div>
+
+    <!-- Summon Me (Contact Section) -->
+    <section class="py-24 px-6 max-w-3xl mx-auto relative z-10" id="contact">
+        <div class="glass-panel p-8 md:p-12 rounded-3xl relative overflow-hidden">
+            <div class="absolute -top-24 -right-24 w-48 h-48 bg-plum/50 rounded-full blur-3xl pointer-events-none"></div>
+            
+            <div class="text-center space-y-4 mb-12 relative z-10">
+                <h2 class="font-decorative text-3xl md:text-4xl text-white glow-text">Summon Me</h2>
+                <p class="font-serif italic text-silver/80">Send your inquiries into the ether.</p>
+            </div>
+            
+            <form class="space-y-8 relative z-10">
+                <div class="space-y-2 relative">
+                    <label class="font-sans text-xs uppercase tracking-widest text-gold-500 block" for="name">Name</label>
+                    <input class="w-full bg-transparent border-0 border-b border-silver/20 focus:border-gold-500 focus:ring-0 text-white font-serif py-3 px-0 transition-colors duration-300 placeholder-silver/40" id="name" placeholder="Your True Name" type="text" required>
+                </div>
+                <div class="space-y-2 relative">
+                    <label class="font-sans text-xs uppercase tracking-widest text-gold-500 block" for="email">Email</label>
+                    <input class="w-full bg-transparent border-0 border-b border-silver/20 focus:border-gold-500 focus:ring-0 text-white font-serif py-3 px-0 transition-colors duration-300 placeholder-silver/40" id="email" placeholder="Where the owl should deliver" type="email" required>
+                </div>
+                <div class="space-y-2 relative">
+                    <label class="font-sans text-xs uppercase tracking-widest text-gold-500 block" for="request">Your Request</label>
+                    <textarea class="w-full bg-transparent border-0 border-b border-silver/20 focus:border-gold-500 focus:ring-0 text-white font-serif py-3 px-0 transition-colors duration-300 placeholder-silver/40 resize-none" id="request" placeholder="Detail your vision..." rows="4" required></textarea>
+                </div>
+                <button class="w-full glow-button bg-plum text-gold-400 border border-gold-500/40 hover:text-white px-8 py-4 rounded-full font-sans text-xs uppercase tracking-widest transition-all duration-300 mt-4" type="button">
+                    Send Message
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 border-t border-gold-500/10 bg-midnight text-center relative z-10 px-6">
+        <div class="flex flex-col justify-center items-center space-y-6 mb-8">
+            <!-- Triple Moon Logo Small -->
+            <span class="text-gold-500/40 font-decorative text-lg tracking-widest">🌒 🌕 🌘</span>
+
+            <!-- Social Links: Rounded elegant icons -->
+            <div class="flex items-center space-x-6">
+                <!-- Instagram -->
+                <a href="https://www.instagram.com/holly_harrison44?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" target="_blank" class="flex items-center justify-center w-12 h-12 rounded-full border border-gold-500/10 bg-plum/20 text-silver hover:text-gold-400 hover:border-gold-500/40 transition duration-300" aria-label="Instagram">
+                    <i class="ph ph-instagram-logo text-xl"></i>
+                </a>
+                <!-- WhatsApp -->
+                <a href="https://wa.me/27635273008" target="_blank" class="flex items-center justify-center w-12 h-12 rounded-full border border-gold-500/10 bg-plum/20 text-silver hover:text-gold-400 hover:border-gold-500/40 transition duration-300" aria-label="WhatsApp">
+                    <i class="ph ph-whatsapp-logo text-xl"></i>
+                </a>
+            </div>
+        </div>
+
+        <p class="font-sans text-[10px] tracking-widest text-silver/40 uppercase mb-3">© 2026 Holly Rose Harrison</p>
+        
+        <!-- Discreet personal touch -->
+        <p class="font-handwritten text-xl text-gold-500/40 hover:text-gold-400/80 transition-colors duration-500 cursor-default select-none">
+            Made with love by Kevy Wevy ✦
+        </p>
+    </footer>
+
+    <!-- Canvas Engine & Magical Animations -->
+    <script>
+        // Adjust Header Style on Scroll Safely
+        const header = document.getElementById('main-header');
+        if (header) {
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 50) {
+                    header.classList.add('bg-midnight/90', 'backdrop-blur-md', 'shadow-lg', 'border-b', 'border-gold-500/10');
+                    header.classList.remove('py-4');
+                    header.classList.add('py-2');
+                } else {
+                    header.classList.remove('bg-midnight/90', 'backdrop-blur-md', 'shadow-lg', 'border-b', 'border-gold-500/10');
+                    header.classList.add('py-4');
+                    header.classList.remove('py-2');
+                }
+            });
+        }
+
+        // --- Interactive Magic Canvas (The Wicca Magic) ---
+        const canvas = document.getElementById('magic-canvas');
+        if (canvas) {
+            const ctx = canvas.getContext('2d');
+            if (ctx) {
+                let particles = [];
+                let mouse = { x: null, y: null, radius: 100 };
+
+                // Handle Responsive Resize
+                function resizeCanvas() {
+                    canvas.width = window.innerWidth;
+                    canvas.height = window.innerHeight;
+                }
+                window.addEventListener('resize', () => {
+                    resizeCanvas();
+                    init();
+                });
+                resizeCanvas();
+
+                // Mouse Tracker (Defensive Check for Coordinates)
+                window.addEventListener('mousemove', (e) => {
+                    mouse.x = e.clientX;
+                    mouse.y = e.clientY;
+                });
+
+                window.addEventListener('mouseleave', () => {
+                    mouse.x = null;
+                    mouse.y = null;
+                });
+
+                // Touch Trackers for mobile interaction
+                window.addEventListener('touchmove', (e) => {
+                    if (e.touches && e.touches.length > 0) {
+                        mouse.x = e.touches[0].clientX;
+                        mouse.y = e.touches[0].clientY;
+                    }
+                });
+
+                window.addEventListener('touchend', () => {
+                    mouse.x = null;
+                    mouse.y = null;
+                });
+
+                // Tiny Wiccan Rune Designs (Simplifying Nested Arrays for Error Prevention)
+                const runes = [
+                    // Algiz (ᛉ) Protection
+                    (ctx, size) => {
+                        ctx.moveTo(0, size); ctx.lineTo(0, -size);
+                        ctx.moveTo(0, -size/3); ctx.lineTo(-size*0.7, -size);
+                        ctx.moveTo(0, -size/3); ctx.lineTo(size*0.7, -size);
+                    },
+                    // Kenaz (ᚲ) Creativity/Beacon
+                    (ctx, size) => {
+                        ctx.moveTo(-size/2, -size); ctx.lineTo(size/2, 0); ctx.lineTo(-size/2, size);
+                    },
+                    // Laguz (ᛚ) Intuition/Water
+                    (ctx, size) => {
+                        ctx.moveTo(-size/3, size); ctx.lineTo(-size/3, -size);
+                        ctx.lineTo(size/2, -size/2);
+                    },
+                    // Inguz (ᛜ) Inner Fire/Growth
+                    (ctx, size) => {
+                        ctx.moveTo(0, -size); ctx.lineTo(size/2, 0); ctx.lineTo(0, size); ctx.lineTo(-size/2, 0); ctx.closePath();
+                    }
+                ];
+
+                class Particle {
+                    constructor() {
+                        this.x = Math.random() * canvas.width;
+                        this.y = Math.random() * canvas.height;
+                        this.size = Math.random() * 2 + 0.5; // Size of celestial dust
+                        this.baseSize = this.size;
+                        this.speedX = (Math.random() - 0.5) * 0.2;
+                        this.speedY = -Math.random() * 0.4 - 0.1; // Drift upward slowly
+                        this.alpha = Math.random() * 0.6 + 0.1;
+                        this.isRune = Math.random() > 0.98; // Very rare floating runes
+                        this.runeIndex = Math.floor(Math.random() * runes.length);
+                        this.rotation = Math.random() * Math.PI * 2;
+                        this.rotSpeed = (Math.random() - 0.5) * 0.01;
+                    }
+
+                    update() {
+                        this.x += this.speedX;
+                        this.y += this.speedY;
+                        this.rotation += this.rotSpeed;
+
+                        // Wrap around screen
+                        if (this.y < 0) {
+                            this.y = canvas.height;
+                            this.x = Math.random() * canvas.width;
+                        }
+                        if (this.x < 0 || this.x > canvas.width) {
+                            this.x = Math.random() * canvas.width;
+                        }
+
+                        // Interactive gravity response to cursor
+                        if (mouse.x !== null && mouse.y !== null) {
+                            let dx = this.x - mouse.x;
+                            let dy = this.y - mouse.y;
+                            let distance = Math.sqrt(dx * dx + dy * dy);
+                            if (distance < mouse.radius) {
+                                const force = (mouse.radius - distance) / mouse.radius;
+                                // Soft attraction
+                                this.x -= dx * force * 0.02;
+                                {this.y -= dy * force * 0.02;}
+                            }
+                        }
+                    }
+
+                    draw() {
+                        ctx.save();
+                        ctx.translate(this.x, this.y);
+                        ctx.rotate(this.rotation);
+                        
+                        // Strict concat format to evade LLM script-block parsing errors
+                        ctx.strokeStyle = "rgba(223, 177, 91, " + this.alpha + ")";
+                        ctx.fillStyle = "rgba(223, 177, 91, " + this.alpha + ")";
+                        ctx.lineWidth = 0.8;
+
+                        if (this.isRune) {
+                            // Draw a magical rune symbol
+                            ctx.beginPath();
+                            runes[this.runeIndex](ctx, 5);
+                            ctx.stroke();
+                        } else {
+                            // Draw sparkling star/dust
+                            ctx.beginPath();
+                            if (Math.random() > 0.99) {
+                                // Rare star pulse flare
+                                ctx.arc(0, 0, this.size * 2, 0, Math.PI * 2);
+                                ctx.fillStyle = "rgba(255, 255, 255, " + (this.alpha + 0.2) + ")";
+                                ctx.fill();
+                            } else {
+                                ctx.arc(0, 0, this.size, 0, Math.PI * 2);
+                                ctx.fill();
+                            }
+                        }
+                        ctx.restore();
+                    }
+                }
+
+                function init() {
+                    particles = [];
+                    // Calibrate number of particles to the viewport size (less on mobile)
+                    const count = Math.min(100, Math.floor((canvas.width * canvas.height) / 9000));
+                    for (let i = 0; i < count; i++) {
+                        particles.push(new Particle());
+                    }
+                }
+
+                function animate() {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    particles.forEach(p => {
+                        p.update();
+                        p.draw();
+                    });
+                    requestAnimationFrame(animate);
+                }
+
+                // Fire instantly on DOM content loaded (bypassing window.onload wait lockups)
+                document.addEventListener('DOMContentLoaded', () => {
+                    init();
+                    animate();
+                });
+                
+                // Fallback initializer in case script parses post DOM load
+                init();
+                animate();
+            }
+        }
+    </script>
+</body>
+</html>
