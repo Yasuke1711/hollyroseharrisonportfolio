@@ -749,13 +749,286 @@
       .orbit-mark { animation: none !important; }
     }
 
+  
+    /* Iteration III: a hand-inked wordmark and a more atmospheric Grimoire */
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      position: relative;
+      padding: 3px 2px;
+    }
+    .brand-vine {
+      width: 31px;
+      height: 43px;
+      flex: 0 0 auto;
+      color: var(--wine-light);
+      filter: drop-shadow(0 0 9px rgba(193,140,152,.16));
+    }
+    .brand-vine svg { width: 100%; height: 100%; overflow: visible; }
+    .vine-stroke {
+      stroke: currentColor;
+      stroke-width: 1.15;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 90;
+      stroke-dashoffset: 90;
+      animation: vine-unfurl 1.6s .2s var(--ease) forwards;
+    }
+    .brand-name {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      padding: 2px 0;
+      white-space: nowrap;
+    }
+    .brand-name span:first-child {
+      color: var(--paper);
+      font: 500 18px/.98 var(--serif);
+      letter-spacing: .035em;
+    }
+    .brand-name span:last-child {
+      margin-left: 9px;
+      color: var(--wine-light);
+      font: italic 500 19px/.98 var(--serif);
+      letter-spacing: .015em;
+    }
+    .brand-web {
+      width: 19px;
+      height: 25px;
+      align-self: flex-start;
+      flex: 0 0 auto;
+      margin: -4px 0 0 -5px;
+      color: rgba(193,140,152,.85);
+      opacity: .82;
+      transform-origin: 50% 0;
+      animation: web-sway 7s ease-in-out infinite;
+    }
+    .brand-web svg { width: 100%; height: 100%; overflow: visible; }
+    .brand-web path {
+      stroke: currentColor;
+      stroke-width: .8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .gallery-section {
+      isolation: isolate;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 14% 28%, rgba(113,51,67,.17), transparent 34%),
+        radial-gradient(ellipse at 88% 70%, rgba(193,140,152,.07), transparent 31%),
+        linear-gradient(145deg, #171116 0%, #120e12 48%, #171116 100%);
+    }
+    .gallery-web {
+      position: absolute;
+      width: clamp(190px,27vw,350px);
+      aspect-ratio: 1;
+      top: 2%;
+      right: -4%;
+      z-index: -1;
+      color: rgba(193,140,152,.20);
+      opacity: .55;
+      pointer-events: none;
+      filter: drop-shadow(0 0 25px rgba(113,51,67,.12));
+      animation: web-breathe 12s ease-in-out infinite;
+    }
+    .gallery-web svg { width: 100%; height: 100%; overflow: visible; }
+    .gallery-web circle, .gallery-web path {
+      stroke: currentColor;
+      stroke-width: .7;
+      vector-effect: non-scaling-stroke;
+    }
+    .gallery-web path { opacity: .78; }
+    .gallery-section .section-topline { position: relative; }
+    .gallery-section .section-topline::after {
+      content: "";
+      display: block;
+      width: 88px;
+      height: 1px;
+      position: absolute;
+      left: 0;
+      bottom: -19px;
+      background: linear-gradient(90deg, var(--wine-light), transparent);
+    }
+    .gallery-controls { margin-top: 2px; }
+    .gallery-item {
+      position: relative;
+      padding: 9px;
+      border: 1px solid rgba(238,232,225,.15);
+      border-radius: 27px;
+      background:
+        linear-gradient(145deg, rgba(255,255,255,.065), rgba(113,51,67,.07)),
+        rgba(15,11,15,.65);
+      box-shadow: 0 22px 52px rgba(0,0,0,.24), inset 0 1px rgba(255,255,255,.045);
+      transform: translateY(0);
+      transition: transform .55s var(--ease), border-color .4s ease, box-shadow .45s ease;
+      transform-style: preserve-3d;
+    }
+    .gallery-item::before {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      z-index: 2;
+      border: 1px solid rgba(193,140,152,.12);
+      border-radius: 22px;
+      pointer-events: none;
+    }
+    .gallery-item:hover {
+      transform: translateY(-9px) rotateX(1deg);
+      border-color: rgba(193,140,152,.42);
+      box-shadow: 0 34px 78px rgba(0,0,0,.4), 0 0 42px rgba(113,51,67,.15);
+    }
+    .gallery-trigger {
+      aspect-ratio: .80;
+      border: 0;
+      border-radius: 20px;
+      background: linear-gradient(150deg, #2b1e25, #100d10);
+      isolation: isolate;
+    }
+    .gallery-trigger img {
+      filter: saturate(.88) contrast(1.035);
+      transition: transform 1s var(--ease), filter .7s ease;
+    }
+    .gallery-trigger:hover img {
+      transform: scale(1.065);
+      filter: saturate(1.04) contrast(1.04);
+    }
+    .gallery-trigger::before {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      z-index: 1;
+      border: 1px solid rgba(242,234,227,.2);
+      border-radius: 14px;
+      box-shadow: inset 0 0 32px rgba(0,0,0,.12);
+      pointer-events: none;
+    }
+    .gallery-trigger::after {
+      inset: auto auto 18px 18px;
+      z-index: 2;
+      padding: 9px 15px;
+      border-radius: 999px;
+      background: rgba(12,9,12,.82);
+      border-color: rgba(242,234,227,.28);
+      backdrop-filter: blur(10px);
+      letter-spacing: .18em;
+    }
+    .gallery-plate-number {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      z-index: 2;
+      padding: 7px 11px;
+      border: 1px solid rgba(242,234,227,.24);
+      border-radius: 999px;
+      color: rgba(255,248,241,.88);
+      background: rgba(16,11,15,.56);
+      backdrop-filter: blur(10px);
+      font: 600 8px/1 var(--sans);
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      pointer-events: none;
+    }
+    .gallery-caption {
+      align-items: center;
+      padding: 18px 7px 8px;
+    }
+    .gallery-caption h3 {
+      font-size: 1.7rem;
+      letter-spacing: -.025em;
+    }
+    .gallery-caption p { letter-spacing: .15em; }
+    .gallery-caption span {
+      display: grid;
+      place-items: center;
+      min-width: 36px;
+      height: 36px;
+      border: 1px solid rgba(193,140,152,.3);
+      border-radius: 50%;
+      color: var(--wine-light);
+      background: rgba(113,51,67,.12);
+      font-size: 11px;
+    }
+    .gallery-item.filter-enter {
+      animation: folio-enter .58s var(--ease) both;
+    }
+    .gallery-item.filter-enter:nth-child(2) { animation-delay: .07s; }
+    .gallery-item.filter-enter:nth-child(3) { animation-delay: .14s; }
+    .lightbox {
+      border-radius: 28px;
+      padding: 18px;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(113,51,67,.2), transparent 46%),
+        #171116;
+      animation: folio-open .38s var(--ease) both;
+    }
+    .lightbox::backdrop {
+      animation: backdrop-appear .3s ease both;
+    }
+    .lightbox img { border-radius: 18px; }
+    @keyframes vine-unfurl { to { stroke-dashoffset: 0; } }
+    @keyframes web-sway { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+    @keyframes web-breathe { 0%,100% { opacity: .34; transform: rotate(-3deg) scale(.98); } 50% { opacity: .62; transform: rotate(2deg) scale(1.02); } }
+    @keyframes folio-enter { from { opacity: 0; transform: translateY(24px) scale(.975); filter: blur(3px); } to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); } }
+    @keyframes folio-open { from { opacity: 0; transform: translateY(18px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes backdrop-appear { from { opacity: 0; } to { opacity: 1; } }
+    @media (max-width: 680px) {
+      .brand { gap: 6px; }
+      .brand-vine { width: 25px; height: 37px; }
+      .brand-name span:first-child { font-size: 16px; }
+      .brand-name span:last-child { font-size: 17px; }
+      .brand-web { width: 15px; height: 21px; margin-left: -5px; }
+      .gallery-web { width: 220px; top: 0; right: -23%; opacity: .35; }
+      .gallery-item { padding: 6px; border-radius: 21px; }
+      .gallery-item::before { inset: 4px; border-radius: 17px; }
+      .gallery-trigger { border-radius: 15px; }
+      .gallery-trigger::before { inset: 7px; border-radius: 11px; }
+      .gallery-trigger::after { left: 11px; bottom: 11px; padding: 7px 11px; font-size: 7px; }
+      .gallery-plate-number { top: 12px; left: 12px; padding: 6px 8px; font-size: 7px; }
+      .gallery-caption { padding: 13px 4px 6px; }
+      .gallery-caption h3 { font-size: 1.36rem; }
+      .gallery-caption span { min-width: 29px; height: 29px; }
+    }
+    @media (max-width: 380px) {
+      .brand-vine { width: 22px; }
+      .brand-name span:first-child { font-size: 15px; }
+      .brand-name span:last-child { font-size: 16px; }
+      .brand-web { width: 13px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .vine-stroke { stroke-dashoffset: 0; animation: none; }
+      .brand-web, .gallery-web { animation: none; }
+      .gallery-item, .gallery-item:hover { transform: none; }
+      .gallery-item.filter-enter, .lightbox, .lightbox::backdrop { animation: none; }
+    }
+
   </style>
 </head>
 <body>
   <header class="site-header" id="siteHeader">
     <div class="shell header-inner">
       <a class="brand" href="#home" aria-label="Holly Rose Harrison, home">
-        <span class="brand-mark">H.R.H.</span><span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-vine" aria-hidden="true">
+          <svg viewBox="0 0 42 58" fill="none">
+            <path class="vine-stroke" d="M7 54C13 44 11 35 20 27C26 21 28 13 34 4"/>
+            <path class="vine-stroke" d="M14 39C6 39 4 33 5 27C11 28 16 32 14 39Z"/>
+            <path class="vine-stroke" d="M20 28C13 25 13 18 16 13C22 17 24 23 20 28Z"/>
+            <path class="vine-stroke" d="M27 17C23 10 27 5 33 3C35 10 33 15 27 17Z"/>
+            <path class="vine-stroke" d="M10 47C4 46 2 42 3 37C9 38 12 42 10 47Z"/>
+            <circle cx="7" cy="53" r="1.6" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand-name"><span>Holly Rose</span><span>Harrison</span></span>
+        <span class="brand-web" aria-hidden="true">
+          <svg viewBox="0 0 36 42" fill="none">
+            <path d="M18 2V29M4 15H32M8 5L28 25M28 5L8 25M10 10L26 20M26 10L10 20" />
+            <path d="M18 2C10 2 4 8 4 15C4 22 10 29 18 29C26 29 32 22 32 15C32 8 26 2 18 2Z" />
+            <path d="M18 29V34" />
+            <ellipse cx="18" cy="36.5" rx="2.2" ry="2.8" fill="currentColor" stroke="none"/>
+            <path d="M15.8 36.5L13.7 34.8M20.2 36.5L22.3 34.8" />
+          </svg>
+        </span>
       </a>
       <div class="nav-wrap">
         <nav class="site-nav" id="siteNav" aria-label="Main navigation">
@@ -837,6 +1110,16 @@
     </section>
 
     <section class="content-section gallery-section" id="grimoire">
+      <div class="gallery-web" aria-hidden="true">
+        <svg viewBox="0 0 240 240" fill="none">
+          <circle cx="240" cy="0" r="218"/>
+          <circle cx="240" cy="0" r="170"/>
+          <circle cx="240" cy="0" r="122"/>
+          <path d="M240 0L22 0M240 0L240 218M240 0L86 154M240 0L86 -154M240 0L395 154M240 0L395 -154M240 0L22 0"/>
+          <path d="M22 0C22 120 120 218 240 218M70 0C70 94 146 170 240 170M118 0C118 67 173 122 240 122"/>
+          <path d="M240 0C240 120 338 218 458 218M240 0C240 94 316 170 410 170M240 0C240 67 295 122 362 122"/>
+        </svg>
+      </div>
       <div class="shell">
         <div class="section-topline reveal">
           <div>
@@ -855,18 +1138,21 @@
           <article class="gallery-item reveal" data-category="digital">
             <button class="gallery-trigger" type="button" data-image="images/art3.jpeg" data-title="Digital art" data-description="Original digital artwork and visual explorations." aria-label="View digital art">
               <img src="images/art3.jpeg" alt="Original digital artwork by Holly Rose Harrison" loading="lazy">
+              <span class="gallery-plate-number">FOLIO / 01</span>
             </button>
             <div class="gallery-caption"><div><h3>Digital art</h3><p>Original canvas work</p></div><span>01</span></div>
           </article>
           <article class="gallery-item reveal" data-category="nails">
             <button class="gallery-trigger" type="button" data-image="images/art2.jpeg" data-title="Nail artistry" data-description="Hand-painted details made for wearing." aria-label="View nail artistry">
               <img src="images/art2.jpeg" alt="Hand-painted press-on nail artistry by Holly Rose Harrison" loading="lazy">
+              <span class="gallery-plate-number">FOLIO / 02</span>
             </button>
             <div class="gallery-caption"><div><h3>Nail artistry</h3><p>Press-on details</p></div><span>02</span></div>
           </article>
           <article class="gallery-item reveal" data-category="sketches">
             <button class="gallery-trigger" type="button" data-image="images/art1.jpeg" data-title="Sketchbook" data-description="Lines, symbols and ideas in progress." aria-label="View sketchbook work">
               <img src="images/art1.jpeg" alt="Spiral sketch and ink work by Holly Rose Harrison" loading="lazy">
+              <span class="gallery-plate-number">FOLIO / 03</span>
             </button>
             <div class="gallery-caption"><div><h3>Sketchbook</h3><p>Ink &amp; experiments</p></div><span>03</span></div>
           </article>
