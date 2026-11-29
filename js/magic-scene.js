@@ -5,9 +5,12 @@ import * as THREE from 'three';
   if (!canvas) return;
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const fallback = () => document.body.classList.add('magic-scene-fallback');
   const pointer = { x: 0, y: 0, smoothX: 0, smoothY: 0 };
   let renderer;
+
+  function useFallback() {
+    document.body.classList.add('magic-scene-fallback');
+  }
 
   try {
     renderer = new THREE.WebGLRenderer({
@@ -18,7 +21,7 @@ import * as THREE from 'three';
       stencil: false
     });
   } catch (error) {
-    fallback();
+    useFallback();
     return;
   }
 
@@ -31,44 +34,40 @@ import * as THREE from 'three';
   camera.position.set(0, 0, 14);
   camera.lookAt(0, 0, 0);
 
-  scene.add(new THREE.AmbientLight(0x9bc9cf, 0.72));
+  scene.add(new THREE.AmbientLight(0xc5b5c3, 0.68));
 
-  const seaLight = new THREE.PointLight(0x66d9d4, 18, 24, 1.8);
-  seaLight.position.set(4.2, 2.1, 2.2);
-  scene.add(seaLight);
+  const sigilLight = new THREE.PointLight(0x9bc9bd, 9, 20, 1.8);
+  sigilLight.position.set(3.5, 1.8, 2);
+  scene.add(sigilLight);
 
-  const roseLight = new THREE.PointLight(0xb6758e, 13, 22, 1.9);
-  roseLight.position.set(-4.8, -1.8, 1.4);
+  const roseLight = new THREE.PointLight(0xb6758e, 8, 20, 1.9);
+  roseLight.position.set(-4, -2, 1);
   scene.add(roseLight);
 
-  const moonLight = new THREE.DirectionalLight(0xe8dce8, 0.8);
+  const moonLight = new THREE.DirectionalLight(0xe8dce8, 0.55);
   moonLight.position.set(-2, 5, 7);
   scene.add(moonLight);
 
-  let viewport = { width: 0, height: 0, worldWidth: 0, worldHeight: 0 };
+  const viewport = { width: 0, height: 0, worldWidth: 0, worldHeight: 0 };
 
   function measure() {
-    const width = Math.max(1, window.innerWidth);
-    const height = Math.max(1, window.innerHeight);
-    const aspect = width / height;
-
-    viewport.width = width;
-    viewport.height = height;
+    viewport.width = Math.max(1, window.innerWidth);
+    viewport.height = Math.max(1, window.innerHeight);
     viewport.worldHeight = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
-    viewport.worldWidth = viewport.worldHeight * aspect;
+    viewport.worldWidth = viewport.worldHeight * viewport.width / viewport.height;
 
-    camera.aspect = aspect;
+    camera.aspect = viewport.width / viewport.height;
     camera.updateProjectionMatrix();
-
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
-    renderer.setSize(width, height, false);
-    placeJewel();
+    renderer.setSize(viewport.width, viewport.height, false);
+
     seedStars();
+    placeSigil();
     placeRunes();
-    renderStatic();
+    renderer.render(scene, camera);
   }
 
-  // Star points use a tiny shader so each one breathes independently.
+  // A fine-grained starfield with individual pulse phases.
   const starGeometry = new THREE.BufferGeometry();
   const starMaterial = new THREE.ShaderMaterial({
     transparent: true,
@@ -97,7 +96,7 @@ import * as THREE from 'three';
       '  float halo = 1.0 - smoothstep(0.08, 0.5, radius);',
       '  float heart = 1.0 - smoothstep(0.0, 0.16, radius);',
       '  float alpha = vAlpha * (halo * 0.42 + heart * 0.58);',
-      '  gl_FragColor = vec4(vec3(0.78, 0.82, 0.91), alpha);',
+      '  gl_FragColor = vec4(vec3(0.82, 0.77, 0.84), alpha);',
       '}'
     ].join('\n')
   });
@@ -106,7 +105,7 @@ import * as THREE from 'three';
   scene.add(starField);
 
   function seedStars() {
-    const count = viewport.width < 680 ? 250 : 560;
+    const count = viewport.width < 680 ? 230 : 520;
     const positions = new Float32Array(count * 3);
     const sizes = new Float32Array(count);
     const phases = new Float32Array(count);
@@ -129,136 +128,165 @@ import * as THREE from 'three';
     starGeometry.computeBoundingSphere();
   }
 
-  // Soft radial glow behind the crystal.
-  function makeGlowTexture() {
-    const glowCanvas = document.createElement('canvas');
-    glowCanvas.width = 256;
-    glowCanvas.height = 256;
-    const context = glowCanvas.getContext('2d');
-    const gradient = context.createRadialGradient(128, 128, 4, 128, 128, 126);
-    gradient.addColorStop(0, 'rgba(105,235,225,0.42)');
-    gradient.addColorStop(0.28, 'rgba(73,184,190,0.2)');
-    gradient.addColorStop(0.62, 'rgba(100,82,125,0.07)');
-    gradient.addColorStop(1, 'rgba(40,25,55,0)');
-    context.fillStyle = gradient;
-    context.fillRect(0, 0, 256, 256);
-    const texture = new THREE.CanvasTexture(glowCanvas);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    return texture;
+  const sigil = new THREE.Group();
+  const outerWheel = new THREE.Group();
+  const innerWheel = new THREE.Group();
+  const sigilCore = new THREE.Group();
+  sigil.add(outerWheel, innerWheel, sigilCore);
+  scene.add(sigil);
+
+  const antiqueGold = new THREE.LineBasicMaterial({
+    color: 0xcaa96e,
+    transparent: true,
+    opacity: 0.36,
+    depthWrite: false
+  });
+  const paleGold = new THREE.LineBasicMaterial({
+    color: 0xe1c99b,
+    transparent: true,
+    opacity: 0.25,
+    depthWrite: false
+  });
+  const roseLine = new THREE.LineBasicMaterial({
+    color: 0xc18c98,
+    transparent: true,
+    opacity: 0.22,
+    depthWrite: false
+  });
+  const softGold = new THREE.LineBasicMaterial({
+    color: 0xd9bd8b,
+    transparent: true,
+    opacity: 0.17,
+    depthWrite: false
+  });
+
+  function addCircle(parent, radius, material, segments) {
+    const points = [];
+    const count = segments || 180;
+    for (let i = 0; i < count; i += 1) {
+      const angle = (i / count) * Math.PI * 2;
+      points.push(new THREE.Vector3(Math.cos(angle) * radius, Math.sin(angle) * radius, 0));
+    }
+    const geometry = new THREE.BufferGeometry().setFromPoints(points);
+    const line = new THREE.LineLoop(geometry, material);
+    parent.add(line);
+    return line;
   }
 
-  const jewel = new THREE.Group();
-  const jewelGlow = new THREE.Sprite(new THREE.SpriteMaterial({
-    map: makeGlowTexture(),
-    color: 0x8ce8df,
-    transparent: true,
-    opacity: 0.78,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending
-  }));
-  jewelGlow.scale.set(4.7, 4.7, 1);
-  jewelGlow.position.z = -0.85;
-  jewel.add(jewelGlow);
+  function addPath(parent, points, material, closed) {
+    const vectors = points.map((point) => new THREE.Vector3(point[0], point[1], 0));
+    const geometry = new THREE.BufferGeometry().setFromPoints(vectors);
+    const line = closed
+      ? new THREE.LineLoop(geometry, material)
+      : new THREE.Line(geometry, material);
+    parent.add(line);
+    return line;
+  }
 
-  const gemGeometry = new THREE.OctahedronGeometry(0.92, 0);
-  const gem = new THREE.Mesh(gemGeometry, new THREE.MeshPhysicalMaterial({
-    color: 0x79d5d0,
-    metalness: 0.24,
-    roughness: 0.13,
-    transmission: 0.18,
-    thickness: 0.9,
-    clearcoat: 1,
-    clearcoatRoughness: 0.05,
-    transparent: true,
-    opacity: 0.82,
-    flatShading: true,
-    side: THREE.DoubleSide
-  }));
-  gem.scale.set(0.78, 1.3, 0.66);
-  jewel.add(gem);
+  function addTriangle(parent, radius, rotation, material) {
+    const points = [];
+    for (let i = 0; i < 3; i += 1) {
+      const angle = rotation + (i / 3) * Math.PI * 2 - Math.PI / 2;
+      points.push([Math.cos(angle) * radius, Math.sin(angle) * radius]);
+    }
+    return addPath(parent, points, material, true);
+  }
 
-  const innerGem = new THREE.Mesh(
-    new THREE.OctahedronGeometry(0.48, 0),
-    new THREE.MeshBasicMaterial({
-      color: 0x9cf6e9,
-      transparent: true,
-      opacity: 0.2,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false
-    })
+  // Outer chart: concentric rings, compass axes, and fine radial graduations.
+  addCircle(outerWheel, 3.05, antiqueGold, 240);
+  addCircle(outerWheel, 2.91, paleGold, 240);
+  addCircle(outerWheel, 2.68, softGold, 220);
+  addCircle(outerWheel, 2.3, antiqueGold, 200);
+  addCircle(outerWheel, 2.22, softGold, 200);
+
+  addPath(outerWheel, [[0, -3.0], [0, 3.0]], paleGold, false);
+  addPath(outerWheel, [[-3.0, 0], [3.0, 0]], paleGold, false);
+  addPath(outerWheel, [[-2.12, -2.12], [2.12, 2.12]], softGold, false);
+  addPath(outerWheel, [[-2.12, 2.12], [2.12, -2.12]], softGold, false);
+
+  const ticks = [];
+  for (let i = 0; i < 72; i += 1) {
+    const angle = (i / 72) * Math.PI * 2;
+    const major = i % 6 === 0;
+    const medium = i % 3 === 0;
+    const inner = major ? 2.56 : medium ? 2.61 : 2.64;
+    const outer = 2.78;
+    ticks.push([
+      [Math.cos(angle) * inner, Math.sin(angle) * inner],
+      [Math.cos(angle) * outer, Math.sin(angle) * outer]
+    ]);
+  }
+  ticks.forEach((tick, index) => addPath(outerWheel, tick, index % 6 === 0 ? antiqueGold : softGold, false));
+
+  // Interlocking geometry recreates the layered astrological chart from the first design.
+  addTriangle(outerWheel, 1.96, 0, paleGold);
+  addTriangle(outerWheel, 1.96, Math.PI, roseLine);
+  addCircle(innerWheel, 1.72, paleGold, 180);
+  addCircle(innerWheel, 1.56, roseLine, 180);
+  addCircle(innerWheel, 1.28, antiqueGold, 160);
+  addCircle(innerWheel, 1.08, softGold, 140);
+
+  addPath(innerWheel, [[0, -1.7], [0, 1.7]], softGold, false);
+  addPath(innerWheel, [[-1.7, 0], [1.7, 0]], softGold, false);
+
+  const innerDiamond = addPath(
+    innerWheel,
+    [[0, 1.43], [1.12, 0], [0, -1.43], [-1.12, 0]],
+    roseLine,
+    true
   );
-  innerGem.scale.set(0.72, 1.18, 0.58);
-  jewel.add(innerGem);
+  innerDiamond.position.z = 0.015;
 
-  const gemEdges = new THREE.LineSegments(
-    new THREE.EdgesGeometry(gemGeometry),
-    new THREE.LineBasicMaterial({
-      color: 0xb7fff2,
-      transparent: true,
-      opacity: 0.56
-    })
+  // A central eight-point star, enclosed by a fine annulus.
+  addCircle(sigilCore, 0.48, antiqueGold, 120);
+  addCircle(sigilCore, 0.36, softGold, 100);
+
+  const starPoints = [];
+  for (let i = 0; i < 16; i += 1) {
+    const angle = (i / 16) * Math.PI * 2 - Math.PI / 2;
+    const radius = i % 2 === 0 ? 0.64 : 0.22;
+    starPoints.push([Math.cos(angle) * radius, Math.sin(angle) * radius]);
+  }
+  addPath(sigilCore, starPoints, paleGold, true);
+
+  const centerDot = new THREE.Mesh(
+    new THREE.CircleGeometry(0.045, 24),
+    new THREE.MeshBasicMaterial({ color: 0xd8bd8b, transparent: true, opacity: 0.72 })
   );
-  gemEdges.scale.copy(gem.scale);
-  jewel.add(gemEdges);
+  centerDot.position.z = 0.02;
+  sigilCore.add(centerDot);
 
-  const orbitA = new THREE.Mesh(
-    new THREE.TorusGeometry(1.28, 0.008, 5, 100),
-    new THREE.MeshBasicMaterial({
-      color: 0x9adbd6,
-      transparent: true,
-      opacity: 0.38,
-      depthWrite: false
-    })
-  );
-  orbitA.scale.set(1, 0.62, 1);
-  orbitA.rotation.set(1.05, 0.32, -0.24);
-  jewel.add(orbitA);
-
-  const orbitB = new THREE.Mesh(
-    new THREE.TorusGeometry(1.48, 0.005, 4, 100),
+  // Small orbiting crescent inside the inner ring, echoing the original moon mark.
+  const crescentShape = new THREE.Shape();
+  crescentShape.absarc(0, 0, 0.13, -Math.PI / 2, Math.PI / 2, false);
+  crescentShape.absarc(0.065, 0, 0.13, Math.PI / 2, -Math.PI / 2, true);
+  const crescent = new THREE.Mesh(
+    new THREE.ShapeGeometry(crescentShape, 24),
     new THREE.MeshBasicMaterial({
       color: 0xc18c98,
       transparent: true,
-      opacity: 0.25,
-      depthWrite: false
+      opacity: 0.72,
+      side: THREE.DoubleSide
     })
   );
-  orbitB.scale.set(0.78, 1, 1);
-  orbitB.rotation.set(0.46, 1.04, 0.72);
-  jewel.add(orbitB);
+  crescent.position.set(0, 0.9, 0.025);
+  sigilCore.add(crescent);
 
-  const satellite = new THREE.Mesh(
-    new THREE.SphereGeometry(0.045, 12, 12),
-    new THREE.MeshBasicMaterial({ color: 0xe8d1ae })
-  );
-  satellite.position.set(1.2, 0.34, 0.08);
-  jewel.add(satellite);
-
-  const secondSatellite = new THREE.Mesh(
-    new THREE.SphereGeometry(0.025, 10, 10),
-    new THREE.MeshBasicMaterial({ color: 0xb7fff2 })
-  );
-  secondSatellite.position.set(-1.05, -0.58, 0.12);
-  jewel.add(secondSatellite);
-
-  scene.add(jewel);
-
-  // A few drifting rune-motes bring back the original hand-drawn magic.
+  // Delicate rune motes drift independently around the chart.
   const runeGlyphs = ['ᛉ', 'ᚲ', 'ᛚ', 'ᛜ'];
   const runes = [];
 
-  function makeRuneTexture(glyph, color) {
+  function makeRuneTexture(glyph, tint) {
     const runeCanvas = document.createElement('canvas');
     runeCanvas.width = 128;
     runeCanvas.height = 128;
     const context = runeCanvas.getContext('2d');
-    context.clearRect(0, 0, 128, 128);
     context.font = '56px Georgia, serif';
     context.textAlign = 'center';
     context.textBaseline = 'middle';
-    context.shadowColor = color;
+    context.shadowColor = tint;
     context.shadowBlur = 18;
-    context.fillStyle = color;
+    context.fillStyle = tint;
     context.fillText(glyph, 64, 66);
     const texture = new THREE.CanvasTexture(runeCanvas);
     texture.colorSpace = THREE.SRGBColorSpace;
@@ -266,20 +294,19 @@ import * as THREE from 'three';
   }
 
   runeGlyphs.forEach((glyph, index) => {
-    const tint = index % 2 === 0 ? '#b98a9b' : '#9adbd6';
+    const tint = index % 2 === 0 ? '#c5a77c' : '#b98a9b';
     const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
       map: makeRuneTexture(glyph, tint),
-      color: 0xffffff,
       transparent: true,
-      opacity: 0.22,
+      opacity: 0.24,
       depthWrite: false,
       blending: THREE.AdditiveBlending
     }));
-    sprite.scale.set(0.3, 0.36, 1);
+    sprite.scale.set(0.28, 0.34, 1);
     sprite.userData = {
-      drift: 0.12 + Math.random() * 0.18,
+      drift: 0.1 + Math.random() * 0.17,
       sway: Math.random() * Math.PI * 2,
-      spin: (Math.random() - 0.5) * 0.11
+      spin: (Math.random() - 0.5) * 0.12
     };
     runes.push(sprite);
     scene.add(sprite);
@@ -288,21 +315,21 @@ import * as THREE from 'three';
   function placeRunes() {
     runes.forEach((rune) => {
       rune.position.set(
-        (Math.random() - 0.5) * viewport.worldWidth * 0.92,
-        (Math.random() - 0.5) * viewport.worldHeight * 1.1,
+        (Math.random() - 0.5) * viewport.worldWidth * 0.94,
+        (Math.random() - 0.5) * viewport.worldHeight * 1.08,
         -2 - Math.random() * 5
       );
     });
   }
 
-  function placeJewel() {
+  function placeSigil() {
     const mobile = viewport.width < 680;
-    jewel.scale.setScalar(mobile ? 0.72 : 0.94);
-    jewel.position.set(viewport.worldWidth * (mobile ? 0.29 : 0.31), viewport.worldHeight * 0.15, -1.4);
-  }
-
-  function renderStatic() {
-    renderer.render(scene, camera);
+    sigil.scale.setScalar(mobile ? 0.62 : 0.92);
+    sigil.position.set(
+      viewport.worldWidth * (mobile ? 0.2 : 0.28),
+      viewport.worldHeight * 0.12,
+      -2.2
+    );
   }
 
   function onPointerMove(event) {
@@ -318,12 +345,6 @@ import * as THREE from 'three';
     scrollY = window.scrollY || 0;
   }, { passive: true });
 
-  canvas.addEventListener('webglcontextlost', (event) => {
-    event.preventDefault();
-    document.body.classList.add('magic-scene-fallback');
-    stop();
-  });
-
   let animationFrame = 0;
   let startedAt = 0;
   let lastFrame = 0;
@@ -336,6 +357,12 @@ import * as THREE from 'three';
       animationFrame = 0;
     }
   }
+
+  canvas.addEventListener('webglcontextlost', (event) => {
+    event.preventDefault();
+    useFallback();
+    stop();
+  });
 
   function animate(now) {
     if (!running || document.hidden) {
@@ -352,18 +379,20 @@ import * as THREE from 'three';
     pointer.smoothY += (pointer.y - pointer.smoothY) * 0.035;
 
     starMaterial.uniforms.uTime.value = elapsed;
-    starField.rotation.z = elapsed * 0.0012;
+    starField.rotation.z = elapsed * 0.0011;
 
-    jewel.position.x = viewport.worldWidth * (viewport.width < 680 ? 0.29 : 0.31) + pointer.smoothX * 0.3;
-    jewel.position.y = viewport.worldHeight * 0.15 - (scrollY / Math.max(1, viewport.height)) * viewport.worldHeight + Math.sin(elapsed * 0.62) * 0.22 + pointer.smoothY * 0.22;
-    jewel.rotation.y = Math.sin(elapsed * 0.31) * 0.24 + pointer.smoothX * 0.22;
-    jewel.rotation.x = Math.sin(elapsed * 0.42) * 0.14 - pointer.smoothY * 0.16;
-    jewel.rotation.z = Math.sin(elapsed * 0.22) * 0.08;
-    gem.rotation.y = Math.sin(elapsed * 0.46) * 0.12;
-    innerGem.rotation.y = -elapsed * 0.18;
-    orbitA.rotation.z += delta * 0.09;
-    orbitB.rotation.y += delta * 0.07;
-    satellite.rotation.y += delta * 0.6;
+    const mobile = viewport.width < 680;
+    sigil.position.y = viewport.worldHeight * 0.12
+      - (scrollY / Math.max(1, viewport.height)) * viewport.worldHeight
+      + Math.sin(elapsed * 0.38) * 0.12
+      + pointer.smoothY * 0.12;
+    sigil.position.x = viewport.worldWidth * (mobile ? 0.2 : 0.28) + pointer.smoothX * 0.18;
+
+    outerWheel.rotation.z = elapsed * 0.018 + pointer.smoothX * 0.018;
+    innerWheel.rotation.z = -elapsed * 0.032 - pointer.smoothX * 0.025;
+    sigilCore.rotation.z = Math.sin(elapsed * 0.22) * 0.08;
+    sigilCore.scale.setScalar(1 + Math.sin(elapsed * 0.8) * 0.018);
+    sigilLight.intensity = 8.5 + Math.sin(elapsed * 0.72) * 1.2;
 
     runes.forEach((rune) => {
       rune.position.y += rune.userData.drift * delta;
@@ -389,14 +418,11 @@ import * as THREE from 'three';
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stop();
     else if (!reducedMotion) start();
-    else renderStatic();
+    else renderer.render(scene, camera);
   });
 
   measure();
 
-  if (reducedMotion) {
-    renderStatic();
-  } else {
-    start();
-  }
+  if (reducedMotion) renderer.render(scene, camera);
+  else start();
 })();
