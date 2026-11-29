@@ -14,6 +14,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=DM+Sans:wght@400;500;600;700&family=Almendra:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}
+  </script>
   <style>
     :root {
       color-scheme: dark;
@@ -1003,9 +1007,83 @@
       .gallery-item.filter-enter, .lightbox, .lightbox::backdrop { animation: none; }
     }
 
+  
+    /* Three.js atmosphere: let the moving sky breathe through the page */
+    #magic-scene {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: .96;
+    }
+    main, .site-footer {
+      position: relative;
+      z-index: 1;
+    }
+    .hero {
+      background:
+        radial-gradient(ellipse at 76% 50%, rgba(116,60,75,.16), transparent 35%),
+        radial-gradient(ellipse at 12% 18%, rgba(255,255,255,.035), transparent 30%),
+        rgba(12,9,12,.58);
+    }
+    .chapter-band { background: rgba(21,18,21,.68); }
+    .gallery-section {
+      background:
+        radial-gradient(ellipse at 14% 28%, rgba(113,51,67,.17), transparent 34%),
+        radial-gradient(ellipse at 88% 70%, rgba(193,140,152,.07), transparent 31%),
+        linear-gradient(145deg, rgba(23,17,22,.78), rgba(18,14,18,.76) 48%, rgba(23,17,22,.78));
+    }
+    .contact-section {
+      background:
+        radial-gradient(ellipse at 15% 50%, rgba(116,60,75,.18), transparent 38%),
+        rgba(21,18,21,.76);
+    }
+    .site-footer { background: rgba(12,9,12,.8); }
+    .magic-fallback {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(2px 2px at 12% 18%, rgba(224,220,242,.8) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 26% 76%, rgba(193,140,152,.8) 50%, transparent 100%),
+        radial-gradient(2px 2px at 68% 23%, rgba(224,220,242,.72) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 86% 67%, rgba(154,219,214,.8) 50%, transparent 100%),
+        radial-gradient(ellipse at 82% 34%, rgba(74,163,163,.1), transparent 28%);
+    }
+    body.magic-scene-fallback .magic-fallback { display: block; }
+    .magic-fallback-jewel {
+      position: absolute;
+      width: 76px;
+      height: 112px;
+      top: 27%;
+      right: 15%;
+      clip-path: polygon(50% 0, 82% 19%, 100% 49%, 73% 100%, 27% 100%, 0 49%, 18% 19%);
+      border: 1px solid rgba(183,255,242,.8);
+      background: linear-gradient(145deg, rgba(183,255,242,.62), rgba(47,150,156,.2) 42%, rgba(14,48,65,.78));
+      filter: drop-shadow(0 0 16px rgba(105,235,225,.5)) drop-shadow(0 0 48px rgba(73,184,190,.24));
+      animation: fallback-jewel-float 8s ease-in-out infinite;
+    }
+    @keyframes fallback-jewel-float {
+      0%,100% { transform: translate3d(0,0,0) rotate(-6deg); }
+      50% { transform: translate3d(-8px,-18px,0) rotate(7deg); }
+    }
+    @media (max-width: 680px) {
+      .magic-fallback-jewel { width: 48px; height: 76px; right: 7%; top: 33%; opacity: .72; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .magic-fallback-jewel { animation: none; }
+    }
+
   </style>
 </head>
 <body>
+  <canvas id="magic-scene" aria-hidden="true"></canvas>
+  <div class="magic-fallback" aria-hidden="true"><span class="magic-fallback-jewel"></span></div>
   <header class="site-header" id="siteHeader">
     <div class="shell header-inner">
       <a class="brand" href="#home" aria-label="Holly Rose Harrison, home">
@@ -1054,7 +1132,6 @@
 
   <main>
     <section class="hero" id="home" aria-labelledby="heroTitle">
-      <canvas id="starfield" aria-hidden="true"></canvas>
       <div class="shell hero-grid">
         <div class="hero-copy">
           <span class="eyebrow hero-kicker">Artist · Maker · Creative spirit</span>
@@ -1366,70 +1443,8 @@
         revealItems.forEach(function (item) { item.classList.add("is-visible"); });
       }
 
-      const canvas = document.getElementById("starfield");
-      const context = canvas && canvas.getContext ? canvas.getContext("2d") : null;
-      if (context && !reduceMotion) {
-        let stars = [];
-        let width = 0;
-        let height = 0;
-        let frame = 0;
-        let active = true;
-        let visible = !document.hidden;
-        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-
-        function resizeCanvas() {
-          const bounds = canvas.getBoundingClientRect();
-          width = bounds.width;
-          height = bounds.height;
-          canvas.width = Math.round(width * dpr);
-          canvas.height = Math.round(height * dpr);
-          context.setTransform(dpr, 0, 0, dpr, 0, 0);
-          const count = Math.min(72, Math.max(24, Math.floor((width * height) / 15000)));
-          stars = Array.from({ length: count }, function () {
-            return {
-              x: Math.random() * width,
-              y: Math.random() * height,
-              radius: Math.random() * 1.15 + .25,
-              alpha: Math.random() * .45 + .12,
-              phase: Math.random() * Math.PI * 2,
-              speed: Math.random() * .65 + .2
-            };
-          });
-        }
-        function paint(time) {
-          if (!active || !visible) { frame = 0; return; }
-          context.clearRect(0, 0, width, height);
-          const t = time * .00045;
-          stars.forEach(function (star) {
-            const pulse = .65 + Math.sin(t * star.speed + star.phase) * .35;
-            context.beginPath();
-            context.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
-            context.fillStyle = "rgba(218,188,190," + (star.alpha * pulse) + ")";
-            context.fill();
-          });
-          frame = window.requestAnimationFrame(paint);
-        }
-        function start() {
-          if (!frame && active && visible) frame = window.requestAnimationFrame(paint);
-        }
-        resizeCanvas();
-        start();
-        window.addEventListener("resize", resizeCanvas, { passive: true });
-        document.addEventListener("visibilitychange", function () {
-          visible = !document.hidden;
-          if (visible) start();
-          else if (frame) { cancelAnimationFrame(frame); frame = 0; }
-        });
-        if ("IntersectionObserver" in window) {
-          const heroObserver = new IntersectionObserver(function (entries) {
-            active = entries[0].isIntersecting;
-            if (active) start();
-            else if (frame) { cancelAnimationFrame(frame); frame = 0; }
-          });
-          heroObserver.observe(canvas);
-        }
-      }
     })();
   </script>
+  <script type="module" src="js/magic-scene.js"></script>
 </body>
 </html>
