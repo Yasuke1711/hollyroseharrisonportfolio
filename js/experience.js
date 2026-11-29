@@ -13,6 +13,7 @@
     document.body.classList.remove('intro-active');
     if (veil) veil.hidden = true;
     if (introUI) introUI.hidden = true;
+    if (scene && scene.dismissSigil) scene.dismissSigil();
     try { sessionStorage.setItem('hrh-intro-seen', '1'); } catch (error) {}
   }
 
