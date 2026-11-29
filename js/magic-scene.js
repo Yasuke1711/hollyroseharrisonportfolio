@@ -23,11 +23,10 @@ import * as THREE from 'three';
     });
   } catch (error) {
     useFallback();
+    window.HollyMagicScene = { showSigil: function () {}, dismissSigil: function () {} };
     return;
   }
 
-  document.body.classList.remove('magic-scene-fallback');
-  document.body.classList.add('magic-scene-ready');
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
@@ -37,44 +36,33 @@ import * as THREE from 'three';
   camera.position.set(0, 0, 14);
   camera.lookAt(0, 0, 0);
 
-  scene.add(new THREE.AmbientLight(0xc5b5c3, 0.68));
+  scene.add(new THREE.AmbientLight(0xc5b5c3, 0.58));
 
-  const sigilLight = new THREE.PointLight(0x9bc9bd, 9, 20, 1.8);
-  sigilLight.position.set(3.5, 1.8, 2);
+  const sigilLight = new THREE.PointLight(0xc7a477, 0, 18, 1.9);
+  sigilLight.position.set(0, 0, 2.4);
   scene.add(sigilLight);
 
-  const roseLight = new THREE.PointLight(0xb6758e, 8, 20, 1.9);
-  roseLight.position.set(-4, -2, 1);
+  const roseLight = new THREE.PointLight(0xb6758e, 5.5, 24, 1.8);
+  roseLight.position.set(-4.8, -1.8, 1.4);
   scene.add(roseLight);
 
-  const moonLight = new THREE.DirectionalLight(0xe8dce8, 0.55);
+  const moonLight = new THREE.DirectionalLight(0xe8dce8, 0.45);
   moonLight.position.set(-2, 5, 7);
   scene.add(moonLight);
 
   const viewport = { width: 0, height: 0, worldWidth: 0, worldHeight: 0 };
+  let introMode = document.documentElement.classList.contains('intro-pending');
+  let sigilActive = false;
+  let animationFrame = 0;
+  let startedAt = 0;
+  let lastFrame = 0;
+  let running = false;
 
-  function measure() {
-    viewport.width = Math.max(1, window.innerWidth);
-    viewport.height = Math.max(1, window.innerHeight);
-    viewport.worldHeight = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
-    viewport.worldWidth = viewport.worldHeight * viewport.width / viewport.height;
-
-    camera.aspect = viewport.width / viewport.height;
-    camera.updateProjectionMatrix();
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
-    renderer.setSize(viewport.width, viewport.height, false);
-
-    seedStars();
-    placeSigil();
-    placeRunes();
-    renderer.render(scene, camera);
-  }
-
-  // A fine-grained starfield with individual pulse phases.
   const starGeometry = new THREE.BufferGeometry();
   const starMaterial = new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
+    blending: THREE.AdditiveBlending,
     uniforms: { uTime: { value: 0 } },
     vertexShader: [
       'precision highp float;',
@@ -103,12 +91,11 @@ import * as THREE from 'three';
       '}'
     ].join('\n')
   });
-
   const starField = new THREE.Points(starGeometry, starMaterial);
   scene.add(starField);
 
   function seedStars() {
-    const count = viewport.width < 680 ? 230 : 520;
+    const count = viewport.width < 680 ? 210 : 510;
     const positions = new Float32Array(count * 3);
     const sizes = new Float32Array(count);
     const phases = new Float32Array(count);
@@ -119,9 +106,9 @@ import * as THREE from 'three';
       positions[offset] = (Math.random() - 0.5) * viewport.worldWidth * 1.3;
       positions[offset + 1] = (Math.random() - 0.5) * viewport.worldHeight * 1.45;
       positions[offset + 2] = -10 + Math.random() * 13;
-      sizes[i] = 0.55 + Math.random() * 1.45;
+      sizes[i] = 0.6 + Math.random() * 1.5;
       phases[i] = Math.random() * Math.PI * 2;
-      alphas[i] = 0.18 + Math.random() * 0.5;
+      alphas[i] = 0.16 + Math.random() * 0.48;
     }
 
     starGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
@@ -136,32 +123,22 @@ import * as THREE from 'three';
   const innerWheel = new THREE.Group();
   const sigilCore = new THREE.Group();
   sigil.add(outerWheel, innerWheel, sigilCore);
+  sigil.visible = false;
   scene.add(sigil);
 
   const antiqueGold = new THREE.LineBasicMaterial({
-    color: 0xcaa96e,
-    transparent: true,
-    opacity: 0.36,
-    depthWrite: false
+    color: 0xcaa96e, transparent: true, opacity: 0, depthWrite: false
   });
   const paleGold = new THREE.LineBasicMaterial({
-    color: 0xe1c99b,
-    transparent: true,
-    opacity: 0.25,
-    depthWrite: false
+    color: 0xe1c99b, transparent: true, opacity: 0, depthWrite: false
   });
   const roseLine = new THREE.LineBasicMaterial({
-    color: 0xc18c98,
-    transparent: true,
-    opacity: 0.22,
-    depthWrite: false
+    color: 0xc18c98, transparent: true, opacity: 0, depthWrite: false
   });
   const softGold = new THREE.LineBasicMaterial({
-    color: 0xd9bd8b,
-    transparent: true,
-    opacity: 0.17,
-    depthWrite: false
+    color: 0xd9bd8b, transparent: true, opacity: 0, depthWrite: false
   });
+  const sigilMaterials = [antiqueGold, paleGold, roseLine, softGold];
 
   function addCircle(parent, radius, material, segments) {
     const points = [];
@@ -179,9 +156,7 @@ import * as THREE from 'three';
   function addPath(parent, points, material, closed) {
     const vectors = points.map((point) => new THREE.Vector3(point[0], point[1], 0));
     const geometry = new THREE.BufferGeometry().setFromPoints(vectors);
-    const line = closed
-      ? new THREE.LineLoop(geometry, material)
-      : new THREE.Line(geometry, material);
+    const line = closed ? new THREE.LineLoop(geometry, material) : new THREE.Line(geometry, material);
     parent.add(line);
     return line;
   }
@@ -195,7 +170,7 @@ import * as THREE from 'three';
     return addPath(parent, points, material, true);
   }
 
-  // Outer chart: concentric rings, compass axes, and fine radial graduations.
+  // Concentric astronomical rings, compass axes and radial markings.
   addCircle(outerWheel, 3.05, antiqueGold, 240);
   addCircle(outerWheel, 2.91, paleGold, 240);
   addCircle(outerWheel, 2.68, softGold, 220);
@@ -207,40 +182,28 @@ import * as THREE from 'three';
   addPath(outerWheel, [[-2.12, -2.12], [2.12, 2.12]], softGold, false);
   addPath(outerWheel, [[-2.12, 2.12], [2.12, -2.12]], softGold, false);
 
-  const ticks = [];
   for (let i = 0; i < 72; i += 1) {
     const angle = (i / 72) * Math.PI * 2;
     const major = i % 6 === 0;
     const medium = i % 3 === 0;
     const inner = major ? 2.56 : medium ? 2.61 : 2.64;
-    const outer = 2.78;
-    ticks.push([
+    addPath(outerWheel, [
       [Math.cos(angle) * inner, Math.sin(angle) * inner],
-      [Math.cos(angle) * outer, Math.sin(angle) * outer]
-    ]);
+      [Math.cos(angle) * 2.78, Math.sin(angle) * 2.78]
+    ], major ? antiqueGold : softGold, false);
   }
-  ticks.forEach((tick, index) => addPath(outerWheel, tick, index % 6 === 0 ? antiqueGold : softGold, false));
 
-  // Interlocking geometry recreates the layered astrological chart from the first design.
   addTriangle(outerWheel, 1.96, 0, paleGold);
   addTriangle(outerWheel, 1.96, Math.PI, roseLine);
+
   addCircle(innerWheel, 1.72, paleGold, 180);
   addCircle(innerWheel, 1.56, roseLine, 180);
   addCircle(innerWheel, 1.28, antiqueGold, 160);
   addCircle(innerWheel, 1.08, softGold, 140);
-
   addPath(innerWheel, [[0, -1.7], [0, 1.7]], softGold, false);
   addPath(innerWheel, [[-1.7, 0], [1.7, 0]], softGold, false);
+  addPath(innerWheel, [[0, 1.43], [1.12, 0], [0, -1.43], [-1.12, 0]], roseLine, true);
 
-  const innerDiamond = addPath(
-    innerWheel,
-    [[0, 1.43], [1.12, 0], [0, -1.43], [-1.12, 0]],
-    roseLine,
-    true
-  );
-  innerDiamond.position.z = 0.015;
-
-  // A central eight-point star, enclosed by a fine annulus.
   addCircle(sigilCore, 0.48, antiqueGold, 120);
   addCircle(sigilCore, 0.36, softGold, 100);
 
@@ -252,32 +215,28 @@ import * as THREE from 'three';
   }
   addPath(sigilCore, starPoints, paleGold, true);
 
-  const centerDot = new THREE.Mesh(
-    new THREE.CircleGeometry(0.045, 24),
-    new THREE.MeshBasicMaterial({ color: 0xd8bd8b, transparent: true, opacity: 0.72 })
-  );
-  centerDot.position.z = 0.02;
-  sigilCore.add(centerDot);
-
-  // Small orbiting crescent inside the inner ring, echoing the original moon mark.
   const crescentShape = new THREE.Shape();
   crescentShape.absarc(0, 0, 0.13, -Math.PI / 2, Math.PI / 2, false);
   crescentShape.absarc(0.065, 0, 0.13, Math.PI / 2, -Math.PI / 2, true);
   const crescent = new THREE.Mesh(
     new THREE.ShapeGeometry(crescentShape, 24),
     new THREE.MeshBasicMaterial({
-      color: 0xc18c98,
-      transparent: true,
-      opacity: 0.72,
-      side: THREE.DoubleSide
+      color: 0xc18c98, transparent: true, opacity: 0, side: THREE.DoubleSide
     })
   );
   crescent.position.set(0, 0.9, 0.025);
   sigilCore.add(crescent);
 
-  // Delicate rune motes drift independently around the chart.
+  const coreDot = new THREE.Mesh(
+    new THREE.CircleGeometry(0.045, 24),
+    new THREE.MeshBasicMaterial({ color: 0xd8bd8b, transparent: true, opacity: 0 })
+  );
+  coreDot.position.z = 0.03;
+  sigilCore.add(coreDot);
+
   const runeGlyphs = ['ᛉ', 'ᚲ', 'ᛚ', 'ᛜ'];
   const runes = [];
+  const runeTextures = [];
 
   function makeRuneTexture(glyph, tint) {
     const runeCanvas = document.createElement('canvas');
@@ -293,6 +252,7 @@ import * as THREE from 'three';
     context.fillText(glyph, 64, 66);
     const texture = new THREE.CanvasTexture(runeCanvas);
     texture.colorSpace = THREE.SRGBColorSpace;
+    runeTextures.push(texture);
     return texture;
   }
 
@@ -301,7 +261,7 @@ import * as THREE from 'three';
     const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
       map: makeRuneTexture(glyph, tint),
       transparent: true,
-      opacity: 0.24,
+      opacity: 0.19,
       depthWrite: false,
       blending: THREE.AdditiveBlending
     }));
@@ -326,13 +286,101 @@ import * as THREE from 'three';
   }
 
   function placeSigil() {
-    const mobile = viewport.width < 680;
-    sigil.scale.setScalar(mobile ? 0.62 : 0.92);
-    sigil.position.set(
-      viewport.worldWidth * (mobile ? 0.2 : 0.28),
-      viewport.worldHeight * 0.12,
-      -2.2
-    );
+    sigil.scale.setScalar(viewport.width < 680 ? 0.82 : 1.12);
+    sigil.position.set(0, 0, -2.2);
+  }
+
+  function measure() {
+    viewport.width = Math.max(1, window.innerWidth);
+    viewport.height = Math.max(1, window.innerHeight);
+    viewport.worldHeight = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
+    viewport.worldWidth = viewport.worldHeight * viewport.width / viewport.height;
+
+    camera.aspect = viewport.width / viewport.height;
+    camera.updateProjectionMatrix();
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
+    renderer.setSize(viewport.width, viewport.height, false);
+
+    seedStars();
+    placeRunes();
+    if (sigilActive) placeSigil();
+    renderer.render(scene, camera);
+  }
+
+  function showSigil() {
+    if (reducedMotion) return null;
+    sigilActive = true;
+    sigil.visible = true;
+    placeSigil();
+    sigil.scale.setScalar(0.12);
+    sigil.rotation.set(0, 0, 0);
+    sigilMaterials.forEach((material) => { material.opacity = 0; });
+    crescent.material.opacity = 0;
+    coreDot.material.opacity = 0;
+    sigilLight.intensity = 0;
+
+    const gsap = window.gsap;
+    if (!gsap) {
+      sigil.scale.setScalar(1);
+      antiqueGold.opacity = 0.34;
+      paleGold.opacity = 0.28;
+      roseLine.opacity = 0.2;
+      softGold.opacity = 0.16;
+      crescent.material.opacity = 0.68;
+      coreDot.material.opacity = 0.72;
+      sigilLight.intensity = 8;
+      return null;
+    }
+
+    const timeline = gsap.timeline();
+    timeline.to(sigil.scale, {
+      x: viewport.width < 680 ? 0.82 : 1.12,
+      y: viewport.width < 680 ? 0.82 : 1.12,
+      z: viewport.width < 680 ? 0.82 : 1.12,
+      duration: 1.15,
+      ease: 'back.out(1.45)'
+    }, 0);
+    timeline.to(antiqueGold, { opacity: 0.34, duration: 0.82, ease: 'power2.out' }, 0.12);
+    timeline.to(paleGold, { opacity: 0.28, duration: 0.92, ease: 'power2.out' }, 0.3);
+    timeline.to(roseLine, { opacity: 0.2, duration: 0.86, ease: 'power2.out' }, 0.56);
+    timeline.to(softGold, { opacity: 0.16, duration: 0.85, ease: 'power2.out' }, 0.72);
+    timeline.to(crescent.material, { opacity: 0.68, duration: 0.45 }, 1.06);
+    timeline.to(coreDot.material, { opacity: 0.72, duration: 0.35 }, 1.22);
+    timeline.to(sigilLight, { intensity: 8, duration: 0.8, ease: 'sine.out' }, 1.05);
+    return timeline;
+  }
+
+  function dismissSigil() {
+    const gsap = window.gsap;
+    if (!sigil.visible) return;
+    if (!gsap) {
+      sigil.visible = false;
+      sigilActive = false;
+      return;
+    }
+
+    gsap.to(sigilMaterials, {
+      opacity: 0,
+      duration: 0.72,
+      ease: 'power2.in'
+    });
+    gsap.to([crescent.material, coreDot.material], {
+      opacity: 0,
+      duration: 0.55,
+      ease: 'power2.in'
+    });
+    gsap.to(sigil.scale, {
+      x: sigil.scale.x * 2.9,
+      y: sigil.scale.y * 2.9,
+      z: sigil.scale.z * 2.9,
+      duration: 1.02,
+      ease: 'power3.inOut',
+      onComplete: function () {
+        sigil.visible = false;
+        sigilActive = false;
+        sigilLight.intensity = 0;
+      }
+    });
   }
 
   function onPointerMove(event) {
@@ -343,16 +391,6 @@ import * as THREE from 'three';
   window.addEventListener('pointermove', onPointerMove, { passive: true });
   window.addEventListener('resize', measure, { passive: true });
 
-  let scrollY = window.scrollY || 0;
-  window.addEventListener('scroll', () => {
-    scrollY = window.scrollY || 0;
-  }, { passive: true });
-
-  let animationFrame = 0;
-  let startedAt = 0;
-  let lastFrame = 0;
-  let running = false;
-
   function stop() {
     running = false;
     if (animationFrame) {
@@ -360,12 +398,6 @@ import * as THREE from 'three';
       animationFrame = 0;
     }
   }
-
-  canvas.addEventListener('webglcontextlost', (event) => {
-    event.preventDefault();
-    useFallback();
-    stop();
-  });
 
   function animate(now) {
     if (!running || document.hidden) {
@@ -382,20 +414,16 @@ import * as THREE from 'three';
     pointer.smoothY += (pointer.y - pointer.smoothY) * 0.035;
 
     starMaterial.uniforms.uTime.value = elapsed;
-    starField.rotation.z = elapsed * 0.0011;
+    starField.rotation.z = elapsed * 0.0008 + pointer.smoothX * 0.002;
 
-    const mobile = viewport.width < 680;
-    sigil.position.y = viewport.worldHeight * 0.12
-      - (scrollY / Math.max(1, viewport.height)) * viewport.worldHeight
-      + Math.sin(elapsed * 0.38) * 0.12
-      + pointer.smoothY * 0.12;
-    sigil.position.x = viewport.worldWidth * (mobile ? 0.2 : 0.28) + pointer.smoothX * 0.18;
-
-    outerWheel.rotation.z = elapsed * 0.018 + pointer.smoothX * 0.018;
-    innerWheel.rotation.z = -elapsed * 0.032 - pointer.smoothX * 0.025;
-    sigilCore.rotation.z = Math.sin(elapsed * 0.22) * 0.08;
-    sigilCore.scale.setScalar(1 + Math.sin(elapsed * 0.8) * 0.018);
-    sigilLight.intensity = 8.5 + Math.sin(elapsed * 0.72) * 1.2;
+    if (sigilActive) {
+      outerWheel.rotation.z += delta * 0.48;
+      innerWheel.rotation.z -= delta * 0.67;
+      sigilCore.rotation.z = Math.sin(elapsed * 0.8) * 0.035;
+      sigil.rotation.y = pointer.smoothX * 0.06;
+      sigil.rotation.x = -pointer.smoothY * 0.045;
+      sigilLight.intensity = 7.5 + Math.sin(elapsed * 2.4) * 1.2;
+    }
 
     runes.forEach((rune) => {
       rune.position.y += rune.userData.drift * delta;
@@ -412,20 +440,34 @@ import * as THREE from 'three';
   }
 
   function start() {
-    if (running || document.hidden) return;
+    if (running || document.hidden || reducedMotion) return;
     running = true;
     lastFrame = 0;
     animationFrame = requestAnimationFrame(animate);
   }
 
+  canvas.addEventListener('webglcontextlost', (event) => {
+    event.preventDefault();
+    useFallback();
+    stop();
+  });
+
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stop();
-    else if (!reducedMotion) start();
-    else renderer.render(scene, camera);
+    else start();
   });
 
   measure();
+  document.body.classList.remove('magic-scene-fallback');
+  document.body.classList.add('magic-scene-ready');
 
+  window.HollyMagicScene = {
+    showSigil: showSigil,
+    dismissSigil: dismissSigil,
+    render: function () { renderer.render(scene, camera); }
+  };
+
+  if (introMode && !reducedMotion) showSigil();
   if (reducedMotion) renderer.render(scene, camera);
   else start();
 })();
