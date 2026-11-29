@@ -1043,7 +1043,7 @@
     }
     .site-footer { background: rgba(12,9,12,.8); }
     .magic-fallback {
-      display: none;
+      display: block;
       position: fixed;
       inset: 0;
       z-index: 0;
@@ -1055,6 +1055,7 @@
         radial-gradient(1.5px 1.5px at 86% 67%, rgba(154,219,214,.8) 50%, transparent 100%),
         radial-gradient(ellipse at 82% 34%, rgba(74,163,163,.1), transparent 28%);
     }
+    body.magic-scene-ready .magic-fallback { display: none; }
     body.magic-scene-fallback .magic-fallback { display: block; }
     .magic-fallback-sigil {
       position: absolute;
