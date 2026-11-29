@@ -9,6 +9,7 @@ import * as THREE from 'three';
   let renderer;
 
   function useFallback() {
+    document.body.classList.remove('magic-scene-ready');
     document.body.classList.add('magic-scene-fallback');
   }
 
@@ -25,6 +26,8 @@ import * as THREE from 'three';
     return;
   }
 
+  document.body.classList.remove('magic-scene-fallback');
+  document.body.classList.add('magic-scene-ready');
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
