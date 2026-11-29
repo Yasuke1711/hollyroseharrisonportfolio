@@ -10,6 +10,17 @@
   <meta property="og:description" content="Digital art, hand-painted press-ons and creative work shaped by instinct, detail and imagination.">
   <meta property="og:image" content="images/portrait.jpeg">
   <title>Holly Rose Harrison | Artist & Maker</title>
+  <script>
+    (function () {
+      try {
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const directSection = Boolean(window.location.hash);
+        if (!reduced && !directSection && !sessionStorage.getItem('hrh-intro-seen')) {
+          document.documentElement.classList.add('intro-pending');
+        }
+      } catch (error) {}
+    })();
+  </script>
   <link rel="icon" href="images/favicon.ico" sizes="any">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1108,11 +1119,240 @@
       .magic-fallback-sigil { animation: none; }
     }
 
+  
+    /* The opening invocation: a drawn sigil, a pulse, then an iris into the portfolio. */
+    html.intro-pending,
+    html.intro-pending body { overflow: hidden; }
+    html.intro-pending .site-header,
+    html.intro-pending main,
+    html.intro-pending .site-footer {
+      opacity: 0;
+      visibility: hidden;
+    }
+    body.intro-active { overflow: hidden; }
+    body.intro-active #magic-scene { z-index: 102; }
+    body.intro-active .magic-fallback { z-index: 102; }
+    .spell-veil[hidden], .spell-intro-ui[hidden] { display: none !important; }
+    .spell-veil {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: block;
+      background:
+        radial-gradient(ellipse at 50% 48%, rgba(91,55,69,.22), transparent 37%),
+        radial-gradient(ellipse at 50% 100%, rgba(58,34,51,.32), transparent 58%),
+        #09070a;
+      --iris: 0%;
+      -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 0 var(--iris), #000 calc(var(--iris) + 1.2%));
+      mask-image: radial-gradient(circle at 50% 50%, transparent 0 var(--iris), #000 calc(var(--iris) + 1.2%));
+      -webkit-mask-size: 100% 100%;
+      mask-size: 100% 100%;
+    }
+    .spell-intro-ui {
+      position: fixed;
+      inset: 0;
+      z-index: 103;
+      display: block;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .spell-sigil {
+      position: absolute;
+      width: min(82vmin, 680px);
+      height: min(82vmin, 680px);
+      left: 50%;
+      top: 45%;
+      transform: translate(-50%,-50%);
+      overflow: visible;
+      color: #c9aa78;
+      filter: drop-shadow(0 0 8px rgba(202,169,110,.16)) drop-shadow(0 0 34px rgba(166,105,129,.12));
+    }
+    .spell-sigil .draw {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.05;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      vector-effect: non-scaling-stroke;
+    }
+    .spell-sigil__wheel--outer { transform-origin: 360px 360px; }
+    .spell-sigil__wheel--inner { transform-origin: 360px 360px; color: #b98a9b; }
+    .spell-sigil__core { transform-origin: 360px 360px; color: #ead9b7; }
+    .spell-sigil__runes { fill: #d6bd91; }
+    .spell-sigil__rune {
+      opacity: 0;
+      font: 21px Georgia, serif;
+      text-anchor: middle;
+      dominant-baseline: middle;
+      filter: drop-shadow(0 0 8px rgba(218,185,129,.8));
+    }
+    .spell-sigil__flash {
+      fill: none;
+      stroke: rgba(238,219,185,.9);
+      stroke-width: 1.3;
+      vector-effect: non-scaling-stroke;
+      opacity: 0;
+      filter: drop-shadow(0 0 13px rgba(238,219,185,.9));
+    }
+    .spell-intro__copy {
+      position: absolute;
+      left: 20px;
+      right: 20px;
+      bottom: 10.5vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+      text-align: center;
+      color: var(--paper);
+    }
+    .spell-intro__eyebrow {
+      color: var(--wine-light);
+      font: 600 9px/1.4 var(--sans);
+      letter-spacing: .28em;
+      text-transform: uppercase;
+    }
+    .spell-intro__title {
+      font: italic 400 clamp(1.7rem,3vw,2.5rem)/1 var(--serif);
+      letter-spacing: .035em;
+    }
+    .spell-intro__skip {
+      position: absolute;
+      right: clamp(20px,4vw,54px);
+      bottom: clamp(20px,4vh,38px);
+      display: inline-flex;
+      align-items: center;
+      gap: 13px;
+      min-height: 42px;
+      padding: 0 17px;
+      border: 1px solid rgba(238,232,225,.22);
+      border-radius: 999px;
+      background: rgba(15,11,15,.55);
+      color: rgba(242,234,227,.72);
+      font: 600 8px/1 var(--sans);
+      letter-spacing: .17em;
+      text-transform: uppercase;
+      cursor: pointer;
+      pointer-events: auto;
+      transition: color .25s ease, border-color .25s ease, background .25s ease;
+    }
+    .spell-intro__skip:hover {
+      color: #fff;
+      border-color: rgba(193,140,152,.7);
+      background: rgba(113,51,67,.25);
+    }
+    .spell-intro__skip span { color: var(--wine-light); font-size: 12px; }
+    .scroll-progress {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 60;
+      height: 2px;
+      pointer-events: none;
+      background: rgba(193,140,152,.08);
+    }
+    .scroll-progress span {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #78505e, #d6b783, #b98a9b);
+      transform: scaleX(0);
+      transform-origin: left center;
+      box-shadow: 0 0 12px rgba(193,140,152,.4);
+    }
+    /* GSAP owns reveal timing; content remains visible if scripts or WebGL are unavailable. */
+    .reveal, .reveal.is-visible {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+    .magic-fallback-sigil {
+      opacity: .52;
+    }
+    body.intro-active .magic-fallback-sigil {
+      width: min(76vmin, 620px);
+      height: min(76vmin, 620px);
+      top: 45%;
+      right: auto;
+      left: 50%;
+      transform: translate(-50%,-50%);
+      opacity: .34;
+      border-color: rgba(202,169,110,.6);
+    }
+    @media (max-width: 680px) {
+      .spell-sigil {
+        width: 96vmin;
+        height: 96vmin;
+        top: 43%;
+      }
+      .spell-intro__copy { bottom: 13vh; }
+      .spell-intro__skip {
+        right: 50%;
+        transform: translateX(50%);
+        bottom: 24px;
+      }
+      .spell-intro__eyebrow { font-size: 7px; letter-spacing: .2em; }
+      .scroll-progress { height: 1.5px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html.intro-pending body { overflow: auto; }
+      .spell-veil, .spell-intro-ui { display: none !important; }
+      .scroll-progress span { transform: scaleX(0); }
+    }
+
   </style>
 </head>
 <body>
   <canvas id="magic-scene" aria-hidden="true"></canvas>
   <div class="magic-fallback" aria-hidden="true"><span class="magic-fallback-sigil"><i></i><b></b></span></div>
+  <div class="spell-veil" id="spellVeil" hidden aria-hidden="true"></div>
+  <div class="spell-intro-ui" id="spellIntroUI" hidden>
+    <svg class="spell-sigil" viewBox="0 0 720 720" role="img" aria-label="An intricate astrological sigil being drawn">
+      <g class="spell-sigil__wheel spell-sigil__wheel--outer">
+        <circle class="draw sigil-draw--outer" cx="360" cy="360" r="318"/>
+        <circle class="draw sigil-draw--outer" cx="360" cy="360" r="300"/>
+        <circle class="draw sigil-draw--outer" cx="360" cy="360" r="282" stroke-dasharray="2 9"/>
+        <circle class="draw sigil-draw--outer" cx="360" cy="360" r="246"/>
+        <path class="draw sigil-draw--outer" d="M360 36V684M36 360H684M131 131L589 589M131 589L589 131"/>
+        <path class="draw sigil-draw--outer" d="M360 76L390 330L644 360L390 390L360 644L330 390L76 360L330 330Z"/>
+        <path class="draw sigil-draw--outer" d="M360 150L540 510L180 510Z"/>
+        <path class="draw sigil-draw--outer" d="M360 570L540 210L180 210Z"/>
+        <path class="draw sigil-draw--outer" d="M360 72L360 104M360 616L360 648M72 360L104 360M616 360L648 360"/>
+        <path class="draw sigil-draw--outer" d="M157 157L181 181M539 539L563 563M563 157L539 181M181 539L157 563"/>
+      </g>
+      <g class="spell-sigil__wheel spell-sigil__wheel--inner">
+        <circle class="draw sigil-draw--inner" cx="360" cy="360" r="188"/>
+        <circle class="draw sigil-draw--inner" cx="360" cy="360" r="162"/>
+        <circle class="draw sigil-draw--inner" cx="360" cy="360" r="126" stroke-dasharray="3 8"/>
+        <circle class="draw sigil-draw--inner" cx="360" cy="360" r="94"/>
+        <path class="draw sigil-draw--inner" d="M360 170L510 360L360 550L210 360Z"/>
+        <path class="draw sigil-draw--inner" d="M360 202L518 518M518 202L202 518"/>
+        <path class="draw sigil-draw--inner" d="M360 172V548M172 360H548"/>
+        <path class="draw sigil-draw--inner" d="M360 208A152 152 0 0 1 512 360M512 360A152 152 0 0 1 360 512M360 512A152 152 0 0 1 208 360M208 360A152 152 0 0 1 360 208"/>
+      </g>
+      <g class="spell-sigil__core">
+        <path class="draw sigil-draw--inner" d="M360 274L385 335L446 360L385 385L360 446L335 385L274 360L335 335Z"/>
+        <circle class="draw sigil-draw--inner" cx="360" cy="360" r="54"/>
+        <path class="draw sigil-draw--inner" d="M360 303L373 347L417 360L373 373L360 417L347 373L303 360L347 347Z"/>
+        <path class="draw sigil-draw--inner" d="M360 225A34 34 0 1 1 360 293A25 25 0 1 0 360 225Z"/>
+        <circle class="draw sigil-draw--inner" cx="360" cy="360" r="7" fill="currentColor" stroke="none"/>
+      </g>
+      <g class="spell-sigil__runes" aria-hidden="true">
+        <text class="spell-sigil__rune" x="360" y="92">ᛉ</text>
+        <text class="spell-sigil__rune" x="585" y="370">ᚲ</text>
+        <text class="spell-sigil__rune" x="360" y="646">ᛚ</text>
+        <text class="spell-sigil__rune" x="118" y="370">ᛜ</text>
+        <text class="spell-sigil__rune" x="520" y="205">✧</text>
+        <text class="spell-sigil__rune" x="200" y="535">✧</text>
+      </g>
+      <circle class="spell-sigil__flash" cx="360" cy="360" r="46"/>
+    </svg>
+    <div class="spell-intro__copy">
+      <span class="spell-intro__eyebrow">A private world of art and instinct</span>
+      <span class="spell-intro__title">The Grimoire Opens</span>
+    </div>
+    <button class="spell-intro__skip" id="skipIntro" type="button">Skip the invocation <span aria-hidden="true">↗</span></button>
+  </div>
+  <div class="scroll-progress" aria-hidden="true"><span id="scrollProgressFill"></span></div>
   <header class="site-header" id="siteHeader">
     <div class="shell header-inner">
       <a class="brand" href="#home" aria-label="Holly Rose Harrison, home">
@@ -1457,23 +1697,12 @@
 
       document.getElementById("year").textContent = String(new Date().getFullYear());
 
-      const revealItems = document.querySelectorAll(".reveal");
-      if ("IntersectionObserver" in window && !reduceMotion) {
-        const revealObserver = new IntersectionObserver(function (entries, observer) {
-          entries.forEach(function (entry) {
-            if (entry.isIntersecting) {
-              entry.target.classList.add("is-visible");
-              observer.unobserve(entry.target);
-            }
-          });
-        }, { threshold: 0.12 });
-        revealItems.forEach(function (item) { revealObserver.observe(item); });
-      } else {
-        revealItems.forEach(function (item) { item.classList.add("is-visible"); });
-      }
-
     })();
   </script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/lenis@1.3.29/dist/lenis.min.js"></script>
   <script type="module" src="js/magic-scene.js"></script>
+  <script src="js/experience.js"></script>
 </body>
 </html>
